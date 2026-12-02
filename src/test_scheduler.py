@@ -1,32 +1,33 @@
+import time
 from generator import generate_galaxy
 from graph import Graph
 from prediction import predict_shortages, shortages_to_missions
-from scheduler import greedy_schedule
-import time
+from scheduler import greedy_schedule, hybrid_schedule, plan_score
 
 planets, routes, ships, missions, facilities = generate_galaxy(1000, 10000, 500, 100)
 g = Graph(planets, routes)
 
-proactive = shortages_to_missions(predict_shortages(planets), planets)[:200]
+proactive = shortages_to_missions(predict_shortages(planets, horizon=120), planets)[:200]
 all_missions = missions + proactive
 
-start = time.time()
+print("=== 1. Greedy Construction ===")
+t0 = time.time()
 plan, failed = greedy_schedule(g, ships, all_missions)
-print("Misione gjithsej:", len(all_missions))
-print("Të planifikuara:", len(plan))
-print("Të dështuara (pa anije/afat):", len(failed))
-print("Nyje të eksploruara:", g.nodes_explored)
-print(f"Koha: {time.time() - start:.2f}s")
+t_greedy = time.time() - t0
+n_greedy = g.nodes_explored
+s_greedy = plan_score(plan, all_missions)
+print(f"Misione gjithsej : {len(all_missions)}")
+print(f"Të planifikuara  : {len(plan)} | Të dështuara: {len(failed)}")
+print(f"Pikët (Greedy)   : {s_greedy:.1f}")
+print(f"Nyje / Koha      : {n_greedy} nyje, {t_greedy:.2f}s")
 
-
-from scheduler import local_search, plan_score
-
-print("\n--- Local Search ---")
-score_before = plan_score(plan, all_missions)
-start = time.time()
-plan2, failed2, score_after, improvements = local_search(g, ships, all_missions, plan, failed)
-print("Pikët para:", round(score_before, 1))
-print("Pikët pas:", round(score_after, 1))
-print("Përmirësime të pranuara:", improvements)
-print("Të planifikuara:", len(plan2), "| Të dështuara:", len(failed2))
-print(f"Koha e Local Search: {time.time() - start:.2f}s")
+print("\n=== 2. Hybrid (Greedy + Simulated Annealing + Local Search) ===")
+g.nodes_explored = 0
+for m in all_missions:
+    m.status = "pending"
+t1 = time.time()
+plan_h, failed_h, _, s_hybrid, imp = hybrid_schedule(g, ships, all_missions)
+t_hybrid = time.time() - t1
+print(f"Të planifikuara  : {len(plan_h)} | Të dështuara: {len(failed_h)}")
+print(f"Pikët (Hybrid)   : {s_hybrid:.1f} (përmirësim: +{s_hybrid - s_greedy:.1f}, hapa: {imp})")
+print(f"Nyje / Koha      : {g.nodes_explored} nyje, {t_hybrid:.2f}s")

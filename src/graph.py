@@ -55,6 +55,17 @@ class Graph:
             fuel += r.fuel_cost
         return distance, fuel
 
+    def path_travel_metrics(self, path):
+        """Kthen (distanca_efektive, karburanti, devijimi_std_kohes).
+        Wormhole-et kanë time_factor = 0.1, prandaj udhëtohen 10x më shpejt."""
+        eff_dist = fuel = time_var = 0.0
+        for a, b in zip(path, path[1:]):
+            r = self.edge[(a, b)]
+            eff_dist += r.distance * r.time_factor
+            fuel += r.fuel_cost
+            time_var += r.travel_time_std ** 2
+        return eff_dist, fuel, math.sqrt(time_var)
+
     def dijkstra(self, start, goal, w, min_capacity=0.0):
         return self._search(start, goal, w, False, min_capacity)
 

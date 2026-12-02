@@ -11,6 +11,16 @@ def block_route(graph, u, v):
     return False
 
 
+def collapse_wormhole(graph):
+    """Ngjarje: një wormhole aktiv shembet. Kthen (u, v) ose None."""
+    for u in range(graph.n):
+        for r in graph.adj[u]:
+            if r.wormhole and r.available:
+                r.available = False
+                return (r.source, r.target)
+    return None
+
+
 def affected_by_route(plan, u, v):
     """Gjen misionet e planit që e përdorin rrugën u->v."""
     bad = set()
@@ -28,6 +38,22 @@ def affected_by_ship(plan, ship_id):
     return {entry[0] for entry in plan if entry[1] == ship_id}
 
 
+def _cascade_affected(plan, affected_ids):
+    """Nëse një anije humbet një mision në kohën t, edhe misionet e saj
+    të mëvonshme nuk janë më të vlefshme (sepse anija nuk mbërrin në atë planet)."""
+    cut_time = {}
+    for mid, sid, start, arrive, path, cost in plan:
+        if mid in affected_ids:
+            if sid not in cut_time or start < cut_time[sid]:
+                cut_time[sid] = start
+
+    all_affected = set(affected_ids)
+    for mid, sid, start, arrive, path, cost in plan:
+        if sid in cut_time and start >= cut_time[sid]:
+            all_affected.add(mid)
+    return all_affected
+
+
 def _ship_state(ships, plan):
     """Gjendja e anijeve pas misioneve të një plani: (koha e lirë, vendndodhja)."""
     state = {s.id: (s.available_at, s.location) for s in ships}
@@ -39,15 +65,17 @@ def _ship_state(ships, plan):
 
 def replan(graph, ships, missions, plan, failed, affected_ids):
     """Re-planning inkremental: mban misionet e pa prekura dhe riplanifikon
-    vetëm ato të prekura, duke filluar nga gjendja e anijeve pas pjesës së mbajtur.
+    vetëm ato të prekura (përfshirë misionet pasuese në të njëjtat anije),
+    duke filluar nga gjendja e anijeve pas pjesës së mbajtur.
 
     Kthen (plani_i_ri, lista_e_dështuar_e_re).
     """
     by_id = {m.id: m for m in missions}
-    keep = [e for e in plan if e[0] not in affected_ids]
+    all_affected = _cascade_affected(plan, affected_ids)
+    keep = [e for e in plan if e[0] not in all_affected]
     temp_ships = _ship_state(ships, keep)
 
-    todo = [by_id[i] for i in affected_ids]
+    todo = [by_id[i] for i in all_affected if i in by_id]
     for m in todo:
         m.status = "pending"
     new_plan, new_failed = greedy_schedule(graph, temp_ships, todo)
@@ -58,6 +86,19 @@ def reduce_production(planet, factor=0.4):
     """Ngjarje: prodhimi i planetit bie 60% (mbetet 40%). Ndikon te parashikimi."""
     for res in planet.production:
         planet.production[res] *= factor
+
+
+def population_spike(planet, factor=1.5):
+    """Ngjarje: popullsia e planetit rritet +50%, duke rritur konsumin ditor."""
+    planet.population = int(planet.population * factor)
+    for res in planet.consumption:
+        planet.consumption[res] *= factor
+
+
+def mechanical_failure(ship, delay=30.0, speed_factor=0.6):
+    """Ngjarje: defekt mekanik i anijes (ngadalësohet dhe vonohet)."""
+    ship.speed *= speed_factor
+    ship.available_at += delay
 
 
 def increase_risk(graph, u, v, new_risk=0.5, new_reliability=0.6):

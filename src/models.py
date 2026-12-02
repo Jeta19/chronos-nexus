@@ -33,6 +33,7 @@ class Route:
     available: bool = True
     time_factor: float = 1.0      # koha = distanca * time_factor / shpejtësia
     wormhole: bool = False
+    travel_time_std: float = 0.0  # pasiguria e kohës (devijimi standard)
 
 
 @dataclass

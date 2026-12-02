@@ -69,29 +69,55 @@ def generate_galaxy(num_planets, num_routes, num_missions, num_ships, seed=42):
             importance=min(1.0, 0.1 + pop / 1_000_000 * 0.6 + rng.uniform(0, 0.3)),
         ))
 
-    # 2. Rrugët (zinxhir që e bën grafin të lidhur, pastaj rrugë të rastësishme)
+    # 2. Rrugët (zinxhir + wormhole-e + rrugë të rastësishme)
     routes = []
     seen = set()
 
-    def add_route(a, b):
+    def add_route(a, b, wormhole=False):
         if a == b or (a, b) in seen:
             return
         seen.add((a, b))
         pa, pb = planets[a], planets[b]
         dist = math.hypot(pa.x - pb.x, pa.y - pb.y)
+        if wormhole:
+            tf = 0.1
+            tt = dist * tf / rng.uniform(8, 14)
+            fuel = dist * 0.2
+            risk = rng.uniform(0.15, 0.35)
+            rel = rng.uniform(0.85, 0.95)
+        else:
+            tf = 1.0
+            tt = dist / rng.uniform(8, 14)
+            fuel = dist * rng.uniform(0.5, 1.5)
+            risk = min(0.5, 0.02 + dist / 5000 + rng.uniform(0, 0.1))
+            rel = rng.uniform(0.90, 0.999)
         routes.append(Route(
             source=a, target=b,
             distance=dist,
-            travel_time=dist / rng.uniform(8, 14),
-            fuel_cost=dist * rng.uniform(0.5, 1.5),
-            risk=min(0.5, 0.02 + dist / 5000 + rng.uniform(0, 0.1)),
+            travel_time=tt,
+            fuel_cost=fuel,
+            risk=risk,
             capacity=rng.uniform(200, 1000),
-            reliability=rng.uniform(0.90, 0.999),
+            reliability=rel,
+            time_factor=tf,
+            wormhole=wormhole,
+            travel_time_std=tt * rng.uniform(0.10, 0.25),
         ))
 
     for i in range(num_planets - 1):
         add_route(i, i + 1)
         add_route(i + 1, i)
+
+    # Rreth 2% e rrugëve janë wormhole (10x më të shpejta, por me rrezik më të lartë)
+    wormhole_goal = min(num_routes, len(routes) + max(2, num_routes // 50))
+    tries = 0
+    while len(routes) < wormhole_goal and tries < num_planets * 5:
+        a, b = rng.randrange(num_planets), rng.randrange(num_planets)
+        add_route(a, b, wormhole=True)
+        if len(routes) < wormhole_goal:
+            add_route(b, a, wormhole=True)
+        tries += 1
+
     while len(routes) < num_routes:
         add_route(rng.randrange(num_planets), rng.randrange(num_planets))
 
@@ -155,4 +181,5 @@ SIZES = {
     "small":  (100, 500, 50, 20),
     "medium": (1000, 10000, 500, 100),
     "large":  (10000, 100000, 5000, 500),
+    "extreme": (100000, 1000000, 50000, 2000),
 }

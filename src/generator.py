@@ -10,10 +10,11 @@ PER_CAPITA = {
 
 # Llojet e anijeve: (emri, kapaciteti, karburanti, shpejtësia, kosto operimi)
 SHIP_TYPES = [
-    ("scout",  (200, 350),  (500, 900),   (12, 15), (1, 3)),
-    ("cargo",  (400, 700),  (900, 1500),  (8, 12),  (3, 6)),
-    ("heavy",  (700, 1000), (1500, 2500), (5, 8),   (6, 10)),
+    ("scout",  (200, 350),  (1500, 2500), (12, 15), (1, 3)),
+    ("cargo",  (400, 700),  (2500, 4000), (8, 12),  (3, 6)),
+    ("heavy",  (700, 1000), (4000, 6000), (5, 8),   (6, 10)),
 ]
+
 
 FACILITY_TYPES = [
     # (emri, kosto, koha e ndërtimit, vlera strategjike)

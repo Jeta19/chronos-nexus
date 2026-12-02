@@ -22,6 +22,8 @@ class Graph:
         self.adj = [[] for _ in range(self.n)]
         for r in routes:
             self.adj[r.source].append(r)
+        # Fjalor (u, v) -> rruga, për kërkim të shpejtë gjatë matjes së rrugëve
+        self.edge = {(r.source, r.target): r for r in routes}
         self.nodes_explored = 0   # statistikë: sa nyje janë eksploruar gjithsej
         self.uncertainty = True   # kosto e pritshme me probabilitet dështimi
 
@@ -44,14 +46,25 @@ class Graph:
         straight = math.hypot(pa.x - pb.x, pa.y - pb.y)
         return w[0] * straight
 
-    def dijkstra(self, start, goal, w):
-        return self._search(start, goal, w, use_astar=False)
+    def path_metrics(self, path):
+        """Distanca dhe karburanti total i një rruge (listë planetësh)."""
+        distance = fuel = 0.0
+        for a, b in zip(path, path[1:]):
+            r = self.edge[(a, b)]
+            distance += r.distance
+            fuel += r.fuel_cost
+        return distance, fuel
 
-    def astar(self, start, goal, w):
-        return self._search(start, goal, w, use_astar=True)
+    def dijkstra(self, start, goal, w, min_capacity=0.0):
+        return self._search(start, goal, w, False, min_capacity)
 
-    def _search(self, start, goal, w, use_astar):
-        """Kthen (kostoja, rruga si listë planetësh) ose (inf, [])."""
+    def astar(self, start, goal, w, min_capacity=0.0):
+        return self._search(start, goal, w, True, min_capacity)
+
+    def _search(self, start, goal, w, use_astar, min_capacity=0.0):
+        """Kthen (kostoja, rruga si listë planetësh) ose (inf, []).
+        min_capacity: rrugët me kapacitet më të vogël anashkalohen
+        (ngarkesa duhet të kalojë nëpër çdo rrugë)."""
         dist = {start: 0.0}
         prev = {}
         h0 = self.heuristic(start, goal, w) if use_astar else 0.0
@@ -68,7 +81,7 @@ class Graph:
             if u == goal:
                 break
             for r in self.adj[u]:
-                if not r.available:
+                if not r.available or r.capacity < min_capacity:
                     continue
                 v = r.target
                 nd = dist[u] + self.edge_cost(r, w)

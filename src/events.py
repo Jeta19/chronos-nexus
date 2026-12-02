@@ -71,7 +71,20 @@ def increase_risk(graph, u, v, new_risk=0.5, new_reliability=0.6):
 
 
 def schedule_new_mission(graph, ships, missions, plan, failed, new_mission):
-    """Mision i ri emergjent: plani ekzistues mbahet, vetëm misioni i ri skedulohet."""
+    """Mision i ri. Plani ekzistues mbahet dhe misioni i ri skedulohet mbi
+    gjendjen aktuale të anijeve. Nëse është emergjent (prioritet 1) dhe nuk
+    gjen vend, ndërpresim (preemption) misionet me prioritet më të ulët dhe i
+    riplanifikojmë të gjitha bashkë: emergjenca renditet e para sipas urgjencës.
+    Kthen (plani_i_ri, lista_e_dështuar_e_re)."""
     temp_ships = _ship_state(ships, plan)
     new_plan, new_failed = greedy_schedule(graph, temp_ships, [new_mission])
-    return plan + new_plan, failed + new_failed
+    if new_plan or new_mission.priority > 1:
+        return plan + new_plan, failed + new_failed
+
+    all_missions = list(missions)
+    if all(m.id != new_mission.id for m in all_missions):
+        all_missions.append(new_mission)
+    by_id = {m.id: m for m in all_missions}
+    victims = {e[0] for e in plan if by_id[e[0]].priority > new_mission.priority}
+    victims.add(new_mission.id)
+    return replan(graph, ships, all_missions, plan, failed, victims)

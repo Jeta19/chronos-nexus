@@ -11,6 +11,7 @@ class MetaOptimizer:
 
     def __init__(self):
         self.log = []
+        self.shipments = []
 
     def _note(self, component, choice, reason):
         self.log.append((component, choice, reason))
@@ -44,8 +45,10 @@ class MetaOptimizer:
         self._note("shpërndarja", f"Min-Cost Flow me k={k}",
                    f"{len(planets)} planetë")
         total_tr = total_un = 0.0
+        self.shipments = []          # (burimi, donori, marrësi, sasia)
         for res in RESOURCES:
-            _, tr, un, _ = allocate_mcf(planets, res, horizon=horizon, k=k)
+            ship, tr, un, _ = allocate_mcf(planets, res, horizon=horizon, k=k)
+            self.shipments += [(res, d, r, q) for d, r, q in ship]
             total_tr += tr
             total_un += un
         return total_tr, total_un

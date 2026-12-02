@@ -31,6 +31,8 @@ class Route:
     capacity: float
     reliability: float
     available: bool = True
+    time_factor: float = 1.0      # koha = distanca * time_factor / shpejtësia
+    wormhole: bool = False
 
 
 @dataclass

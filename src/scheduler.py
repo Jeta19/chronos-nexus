@@ -1,4 +1,13 @@
+import math
 from graph import WEIGHTS
+
+# Numëruesit e punës së skedulimit (për statistikat e search-space reduction)
+SCHED_STATS = {"possible": 0, "evaluated": 0}
+
+
+def reset_scheduler_stats():
+    SCHED_STATS["possible"] = 0
+    SCHED_STATS["evaluated"] = 0
 
 
 def mission_weights(m):
@@ -18,6 +27,13 @@ def urgency(m):
 def greedy_schedule(graph, ships, missions, max_missions=None, top_k=10, order=None):
     """Greedy me pruning: çdo mision provon vetëm top_k anijet më të afërta.
 
+    Kufizimet fizike që respektohen:
+      - kapaciteti i ngarkesës së anijes
+      - kapaciteti i çdo rruge në pjesën me ngarkesë
+      - karburanti: çdo pjesë (anija -> origjina, origjina -> destinacioni)
+        nuk e kalon kapacitetin e karburantit (furnizim në nisje dhe ngarkim)
+      - afati: koha = distanca / shpejtësia e anijes (1 njësi kohe = 0.1 ditë)
+
     Nëse jepet 'order' (dict mission_id -> pozicioni), përdoret ai rend,
     përndryshe misionet rendisen sipas urgjencës.
 
@@ -30,10 +46,10 @@ def greedy_schedule(graph, ships, missions, max_missions=None, top_k=10, order=N
     loc = {s.id: s.location for s in ships if s.alive}
     cache = {}                                   # memoizim i rrugëve
 
-    def path_cost(a, b, w):
-        key = (a, b, w)
+    def path_cost(a, b, w, cap=0.0):
+        key = (a, b, w, cap)
         if key not in cache:
-            cache[key] = graph.astar(a, b, w)
+            cache[key] = graph.astar(a, b, w, cap)
         return cache[key]
 
     if order is not None:
@@ -50,23 +66,35 @@ def greedy_schedule(graph, ships, missions, max_missions=None, top_k=10, order=N
         # Pruning: vetëm top_k anijet më të afërta (me vijë të drejtë)
         ox = graph.planets[m.origin].x
         oy = graph.planets[m.origin].y
+        eligible = [s for s in ships
+                    if s.alive and s.cargo_capacity >= m.cargo_amount]
         candidates = sorted(
-            (s for s in ships if s.alive and s.cargo_capacity >= m.cargo_amount),
+            eligible,
             key=lambda s: (graph.planets[loc[s.id]].x - ox) ** 2
                           + (graph.planets[loc[s.id]].y - oy) ** 2,
         )[:top_k]
+        SCHED_STATS["possible"] += len(eligible)     # pa pruning
+        SCHED_STATS["evaluated"] += len(candidates)  # me pruning
+
+        # kapaciteti minimal i rrugës (në shkallë prej 100, konservativ)
+        cap = math.ceil(m.cargo_amount / 100) * 100
 
         for s in candidates:
-            c1, p1 = path_cost(loc[s.id], m.origin, w)
-            if not p1 and loc[s.id] != m.origin:
+            c1, p1 = path_cost(loc[s.id], m.origin, w)           # anija boshe
+            if not p1:
                 continue
-            c2, p2 = path_cost(m.origin, m.destination, w)
+            c2, p2 = path_cost(m.origin, m.destination, w, cap)  # me ngarkesë
             if not p2:
                 continue
-            travel = (c1 + c2) / 10.0            # kohë e përafërt
+            d1, f1 = graph.path_metrics(p1)
+            d2, f2 = graph.path_metrics(p2)
+            # karburanti: anija furnizohet në çdo planet ku ndalon (nisje dhe ngarkim)
+            if f1 > s.fuel_capacity or f2 > s.fuel_capacity:
+                continue
+            travel = (d1 + d2) / s.speed      # kohë reale: distanca / shpejtësia
             start = free_at[s.id]
             arrive = start + travel
-            if arrive > m.deadline * 10:         # afati i kaluar
+            if arrive > m.deadline:           # afati (1 njësi kohe = 0.1 ditë)
                 continue
             if best is None or arrive < best[0]:
                 best = (arrive, s, start, p1, p2, c1 + c2)

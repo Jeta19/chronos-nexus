@@ -29,16 +29,18 @@ class MetaOptimizer:
                    f"{len(missions)} misione")
         return greedy_schedule(graph, ships, missions, top_k=k)
 
-    def infrastructure(self, facilities, budget):
-        if len(facilities) <= 25:
+    def infrastructure(self, facilities, budget, max_nodes=200000):
+        """Knapsack: Branch and Bound është i saktë dhe zakonisht shumë i shpejtë
+        (pruning me kufi nga relaksimi fraksional). Nëse arrin kufirin e nyjeve
+        (zgjidhja mund të mos jetë optimale), kalojmë te Dynamic Programming."""
+        v, c, ch, nodes = knapsack_branch_and_bound(facilities, budget, max_nodes)
+        if nodes <= max_nodes:
             self._note("infrastruktura", "Branch and Bound",
-                       f"{len(facilities)} objekte, zgjidhje e saktë e lirë")
-            v, c, ch, _ = knapsack_branch_and_bound(facilities, budget)
-        else:
-            self._note("infrastruktura", "Dynamic Programming",
-                       f"{len(facilities)} objekte, kosto pseudo-polinomiale")
-            v, c, ch = knapsack_dp(facilities, budget)
-        return v, c, ch
+                       f"{len(facilities)} objekte, {nodes} nyje (zgjidhje e saktë)")
+            return v, c, ch
+        self._note("infrastruktura", "Dynamic Programming",
+                   f"B&B tejkaloi {max_nodes} nyje, kalojmë te DP")
+        return knapsack_dp(facilities, budget)
 
     def allocate(self, planets, horizon=120):
         k = None if len(planets) <= 300 else 10

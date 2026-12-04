@@ -8,13 +8,12 @@ PER_CAPITA = {
     "medicine": 0.05, "minerals": 0.1, "materials": 0.15,
 }
 
-# Llojet e anijeve: (emri, kapaciteti, karburanti, shpejtësia, kosto operimi)
+# Llojet e anijeve: (emri, kapaciteti, karburanti, shpejtësia, kosto operimi, aftësitë)
 SHIP_TYPES = [
-    ("scout",  (200, 350),  (1500, 2500), (12, 15), (1, 3)),
-    ("cargo",  (400, 700),  (2500, 4000), (8, 12),  (3, 6)),
-    ("heavy",  (700, 1000), (4000, 6000), (5, 8),   (6, 10)),
+    ("scout",  (200, 350),  (1500, 2500), (12, 15), (1, 3),  ("cargo", "medical", "recon")),
+    ("cargo",  (400, 700),  (2500, 4000), (8, 12),  (3, 6),  ("cargo", "medical")),
+    ("heavy",  (700, 1000), (4000, 6000), (5, 8),   (6, 10), ("cargo", "heavy")),
 ]
-
 
 FACILITY_TYPES = [
     # (emri, kosto, koha e ndërtimit, vlera strategjike)
@@ -29,17 +28,62 @@ FACILITY_TYPES = [
 ]
 
 
+def _facility_impacts(name, rng):
+    """Gjeneron impaktet reale të infrastrukturës mbi planetin ku ndërtohet."""
+    res_imp = {}
+    pop_imp = 0.0
+    energy_imp = 0.0
+    def_imp = 0
+    stor_imp = 0.0
+    tech_imp = 0
+
+    if name == "Farm":
+        res_imp = {"food": rng.uniform(80, 200), "water": rng.uniform(30, 80)}
+        energy_imp = -rng.uniform(10, 25)
+    elif name == "Hospital":
+        res_imp = {"medicine": rng.uniform(15, 40)}
+        pop_imp = rng.uniform(0.02, 0.06)
+        energy_imp = -rng.uniform(15, 30)
+    elif name == "Factory":
+        res_imp = {"materials": rng.uniform(50, 120)}
+        energy_imp = -rng.uniform(25, 50)
+    elif name == "Energy Plant":
+        res_imp = {"energy": rng.uniform(120, 280), "fuel": rng.uniform(20, 60)}
+        energy_imp = res_imp["energy"]
+    elif name == "Defense System":
+        def_imp = rng.randint(2, 4)
+        energy_imp = -rng.uniform(20, 40)
+    elif name == "Research Station":
+        tech_imp = rng.randint(1, 2)
+        energy_imp = -rng.uniform(20, 45)
+    elif name == "Spaceport":
+        stor_imp = rng.uniform(5000, 15000)
+        res_imp = {"fuel": rng.uniform(30, 70)}
+        energy_imp = -rng.uniform(20, 40)
+    elif name == "Mining Facility":
+        res_imp = {"minerals": rng.uniform(50, 140), "materials": rng.uniform(30, 80)}
+        energy_imp = -rng.uniform(15, 35)
+
+    return res_imp, pop_imp, energy_imp, def_imp, stor_imp, tech_imp
+
+
 def generate_galaxy(num_planets, num_routes, num_missions, num_ships, seed=42):
     """Krijon një galaktikë realiste. Me të njëjtin seed del gjithmonë e njëjta."""
     rng = random.Random(seed)
 
-    # 1. Planetët: popullsia log-uniforme (shumë koloni të vogla, pak qendra të mëdha)
+    # 1. Planetët, kolonitë dhe stacionet hapësinore
     planets = []
     for i in range(num_planets):
-        pop = int(math.exp(rng.uniform(math.log(1000), math.log(1_000_000))))
+        kind = rng.choices(["planet", "colony", "station"], weights=[60, 25, 15])[0]
+        if kind == "station":
+            pop = int(math.exp(rng.uniform(math.log(500), math.log(50_000))))
+        elif kind == "colony":
+            pop = int(math.exp(rng.uniform(math.log(1000), math.log(150_000))))
+        else:
+            pop = int(math.exp(rng.uniform(math.log(5000), math.log(1_000_000))))
+
         consumption = {r: pop / 1000 * PER_CAPITA[r] * rng.uniform(0.8, 1.2)
                        for r in RESOURCES}
-        # Çdo planet ka 2 burime ku specializohet (prodhon teprica)
         specialties = rng.sample(RESOURCES, 2)
         production = {}
         for r in RESOURCES:
@@ -48,13 +92,13 @@ def generate_galaxy(num_planets, num_routes, num_missions, num_ships, seed=42):
             else:
                 production[r] = consumption[r] * rng.uniform(0.6, 1.1)
 
-        # 15% e planetëve kanë deficit real në një burim (që të provohet parashikimi)
+        # 15% e vendeve kanë deficit real në një burim (që të provohet parashikimi)
         if rng.random() < 0.15:
             r = rng.choice(RESOURCES)
             production[r] = consumption[r] * rng.uniform(0.3, 0.7)
 
-        # Rezerva për 20 deri 120 ditë konsum
         stock = {r: consumption[r] * rng.uniform(20, 120) for r in RESOURCES}
+        storage_mult = 2.5 if kind == "station" else 1.5
         planets.append(Planet(
             id=i,
             x=rng.uniform(0, 1000),
@@ -63,10 +107,11 @@ def generate_galaxy(num_planets, num_routes, num_missions, num_ships, seed=42):
             production=production,
             consumption=consumption,
             stock=stock,
-            storage_capacity=max(stock.values()) * 1.5,
+            storage_capacity=max(stock.values()) * storage_mult,
             tech_level=rng.randint(1, 10),
             defense=rng.randint(1, 10),
             importance=min(1.0, 0.1 + pop / 1_000_000 * 0.6 + rng.uniform(0, 0.3)),
+            kind=kind,
         ))
 
     # 2. Rrugët (zinxhir + wormhole-e + rrugë të rastësishme)
@@ -121,10 +166,10 @@ def generate_galaxy(num_planets, num_routes, num_missions, num_ships, seed=42):
     while len(routes) < num_routes:
         add_route(rng.randrange(num_planets), rng.randrange(num_planets))
 
-    # 3. Anijet (3 lloje)
+    # 3. Anijet (3 lloje me aftësi të ndryshme)
     ships = []
     for i in range(num_ships):
-        _, cap, fuel, speed, cost = rng.choice(SHIP_TYPES)
+        stype, cap, fuel, speed, cost, caps = rng.choice(SHIP_TYPES)
         fuel_cap = rng.uniform(*fuel)
         ships.append(Spacecraft(
             id=i,
@@ -135,9 +180,11 @@ def generate_galaxy(num_planets, num_routes, num_missions, num_ships, seed=42):
             speed=rng.uniform(*speed),
             reliability=rng.uniform(0.92, 0.999),
             operating_cost=rng.uniform(*cost),
+            ship_type=stype,
+            capabilities=caps,
         ))
 
-    # 4. Misionet: afati varet nga largësia (realist, jo i rastësishëm)
+    # 4. Misionet
     missions = []
     for i in range(num_missions):
         a = rng.randrange(num_planets)
@@ -146,40 +193,55 @@ def generate_galaxy(num_planets, num_routes, num_missions, num_ships, seed=42):
             b = rng.randrange(num_planets)
         pa, pb = planets[a], planets[b]
         dist = math.hypot(pa.x - pb.x, pa.y - pb.y)
-        # Prioriteti 1 (emergjencë) është i rrallë, prioriteti 3-4 më i shpeshti
         priority = rng.choices([1, 2, 3, 4, 5], weights=[5, 15, 30, 30, 20])[0]
         cargo = "medicine" if priority == 1 and rng.random() < 0.6 else rng.choice(RESOURCES)
-        # Emergjencat kanë afat më të ngushtë, misionet e zakonshme më të gjerë
         slack = rng.uniform(2, 4) if priority == 1 else rng.uniform(4, 12)
+        amount = rng.uniform(50, 600) if priority > 1 else rng.uniform(50, 300)
+        if cargo == "medicine" and priority == 1:
+            req_cap = "medical"
+        elif amount > 650:
+            req_cap = "heavy"
+        else:
+            req_cap = "cargo"
         missions.append(Mission(
             id=i, origin=a, destination=b,
             cargo_type=cargo,
-            cargo_amount=rng.uniform(50, 600) if priority > 1 else rng.uniform(50, 300),
+            cargo_amount=amount,
             deadline=(dist / 10 + 20) * slack,
             priority=priority,
             importance=min(1.0, rng.uniform(0.1, 0.7) + (6 - priority) * 0.06),
+            required_capability=req_cap,
         ))
 
-    # 5. Infrastruktura (8 lloje x 5 variante)
+    # 5. Infrastruktura (e lidhur me planetët dhe me impakte reale)
     facilities = []
     fid = 0
-    for _ in range(5):
+    rounds = max(5, min(20, num_planets // 50))
+    for _ in range(rounds):
         for name, cost, btime, value in FACILITY_TYPES:
+            res_imp, pop_imp, energy_imp, def_imp, stor_imp, tech_imp = _facility_impacts(name, rng)
             facilities.append(Facility(
-                id=fid, name=name,
+                id=fid,
+                name=name,
                 cost=rng.uniform(*cost),
                 build_time=rng.uniform(*btime),
                 value=rng.uniform(*value),
+                planet_id=rng.randrange(num_planets),
+                resource_impact=res_imp,
+                population_impact=pop_imp,
+                energy_impact=energy_imp,
+                defense_impact=def_imp,
+                storage_impact=stor_imp,
+                tech_impact=tech_imp,
             ))
             fid += 1
 
     return planets, routes, ships, missions, facilities
 
 
-# Madhësitë e kërkuara nga profesori
 SIZES = {
-    "small":  (100, 500, 50, 20),
-    "medium": (1000, 10000, 500, 100),
-    "large":  (10000, 100000, 5000, 500),
+    "small":   (100, 500, 50, 20),
+    "medium":  (1000, 10000, 500, 100),
+    "large":   (10000, 100000, 5000, 500),
     "extreme": (100000, 1000000, 50000, 2000),
 }

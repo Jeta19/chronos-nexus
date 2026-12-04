@@ -1,11 +1,11 @@
 from dataclasses import dataclass, field
-from typing import Dict, List
+from typing import Dict, Tuple
 
 # Llojet e burimeve
 RESOURCES = ["food", "water", "energy", "fuel", "medicine", "minerals", "materials"]
 
 
-@dataclass
+@dataclass(slots=True)
 class Planet:
     id: int
     x: float
@@ -18,9 +18,10 @@ class Planet:
     tech_level: int
     defense: int
     importance: float
+    kind: str = "planet"  # "planet", "colony", "station"
 
 
-@dataclass
+@dataclass(slots=True)
 class Route:
     source: int
     target: int
@@ -36,7 +37,7 @@ class Route:
     travel_time_std: float = 0.0  # pasiguria e kohës (devijimi standard)
 
 
-@dataclass
+@dataclass(slots=True)
 class Spacecraft:
     id: int
     location: int
@@ -48,9 +49,11 @@ class Spacecraft:
     operating_cost: float
     available_at: float = 0.0
     alive: bool = True
+    ship_type: str = "cargo"
+    capabilities: Tuple[str, ...] = ("cargo",)
 
 
-@dataclass
+@dataclass(slots=True)
 class Mission:
     id: int
     origin: int
@@ -61,12 +64,20 @@ class Mission:
     priority: int
     importance: float
     status: str = "pending"
+    required_capability: str = "cargo"
 
 
-@dataclass
+@dataclass(slots=True)
 class Facility:
     id: int
     name: str
     cost: float
     build_time: float
     value: float
+    planet_id: int = 0
+    resource_impact: Dict[str, float] = field(default_factory=dict)
+    population_impact: float = 0.0
+    energy_impact: float = 0.0
+    defense_impact: int = 0
+    storage_impact: float = 0.0
+    tech_impact: int = 0

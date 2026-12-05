@@ -1,4 +1,5 @@
 from models import Mission
+from flow import SpatialDonorIndex
 
 CRITICAL_RES = {"food", "water", "medicine"}
 
@@ -35,43 +36,57 @@ def _required_cap(res, chunk, days_left):
     return "cargo"
 
 
-def shortages_to_missions(shortages, planets, next_id=10000, lead_time=10, max_chunk=600):
-    """Kthen mungesat e parashikuara në misione dërgese (duke ruajtur gjendjen e tepricave të donorëve)."""
+def shortages_to_missions(shortages, planets, next_id=10000, lead_time=10,
+                          max_chunk=600, k_donors=8, max_missions=None):
+    """Kthen mungesat e parashikuara në misione dërgese.
+
+    Donatorët gjenden me SpatialDonorIndex (k më të afërtit në O(1) mesatarisht)
+    në vend të sortimit të plotë për çdo mungesë.
+    'next_id' duhet të jetë > max(id e misioneve ekzistuese) që të mos ketë kolizion.
+    Kompleksiteti: O(S * k log k) tipik, O(D log D) vetëm kur donatorët e afërt mbarojnë.
+    """
+    # 1. Oferta neto për çdo burim: [planet, sasi_e_disponueshme]
     surplus = {}
-    avail = {}
+    extent = 1.0
     for p in planets:
-        for res in p.production:
-            if res in p.consumption:
-                net = p.production[res] - p.consumption[res]
-                if net > 0:
-                    surplus.setdefault(res, []).append(p)
-                    avail[(p.id, res)] = net * 120.0
+        extent = max(extent, p.x, p.y)
+        for res, prod in p.production.items():
+            net = prod - p.consumption.get(res, 0.0)
+            if net > 0:
+                surplus.setdefault(res, []).append([p, net * 120.0])
+
+    # 2. Një indeks hapësinor për burim (pozicionet nuk ndryshojnë gjatë shpërndarjes)
+    bounds = extent * 1.01
+    index = {res: SpatialDonorIndex(donors, bounds=bounds)
+             for res, donors in surplus.items()}
 
     missions = []
     for days_left, pid, res, needed in shortages:
-        target = planets[pid]
-        donors = surplus.get(res, [])
+        if max_missions is not None and len(missions) >= max_missions:
+            break
+        donors = surplus.get(res)
         if not donors:
             continue
+
+        target = planets[pid]
         rem = needed
-        near_donors = sorted(
-            donors,
-            key=lambda d: (d.x - target.x) ** 2 + (d.y - target.y) ** 2,
-        )
-        for donor in near_donors:
+
+        # 3. Faza e shpejtë: vetëm k donatorët më të afërt
+        near = index[res].k_nearest(target, min(k_donors, len(donors)))
+        for i in near:
             if rem <= 1.0:
                 break
-            d_avail = avail.get((donor.id, res), 0.0)
-            if d_avail <= 1e-9:
+            d = donors[i]
+            if d[1] <= 1e-9:
                 continue
-            take = min(rem, d_avail)
-            avail[(donor.id, res)] -= take
+            take = min(rem, d[1])
+            d[1] -= take
             rem -= take
             while take > 1.0:
                 chunk = min(take, max_chunk)
                 missions.append(Mission(
                     id=next_id,
-                    origin=donor.id,
+                    origin=d[0].id,
                     destination=pid,
                     cargo_type=res,
                     cargo_amount=chunk,
@@ -82,6 +97,40 @@ def shortages_to_missions(shortages, planets, next_id=10000, lead_time=10, max_c
                 ))
                 next_id += 1
                 take -= chunk
+
+        # 4. Fallback i rrallë: zgjero në të gjithë donatorët (të renditur sipas distancës)
+        if rem > 1.0:
+            tried = set(near)
+            rest = sorted(
+                (i for i in range(len(donors)) if i not in tried),
+                key=lambda i: (donors[i][0].x - target.x) ** 2
+                + (donors[i][0].y - target.y) ** 2,
+            )
+            for i in rest:
+                if rem <= 1.0:
+                    break
+                d = donors[i]
+                if d[1] <= 1e-9:
+                    continue
+                take = min(rem, d[1])
+                d[1] -= take
+                rem -= take
+                while take > 1.0:
+                    chunk = min(take, max_chunk)
+                    missions.append(Mission(
+                        id=next_id,
+                        origin=d[0].id,
+                        destination=pid,
+                        cargo_type=res,
+                        cargo_amount=chunk,
+                        deadline=max(20.0, (days_left - lead_time) * 10),
+                        priority=1 if (days_left < 15 or res in CRITICAL_RES) else 2,
+                        importance=target.importance,
+                        required_capability=_required_cap(res, chunk, days_left),
+                    ))
+                    next_id += 1
+                    take -= chunk
+
     return missions
 
 

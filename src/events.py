@@ -2,22 +2,30 @@ from dataclasses import replace
 from scheduler import greedy_schedule, plan_score
 
 
+def _normalize_failed(plan, failed_ids):
+    """Lista e dështuar pa dublime dhe pa misione që gjenden në plan."""
+    planned = {e[0] for e in plan}
+    out, seen = [], set()
+    for mid in failed_ids:
+        if mid not in planned and mid not in seen:
+            seen.add(mid)
+            out.append(mid)
+    return out
+
+
 def block_route(graph, u, v):
-    """Ngjarje: rruga u->v bllokohet. Kthen True nëse rruga ekziston."""
-    for r in graph.adj[u]:
-        if r.target == v:
-            r.available = False
-            return True
-    return False
+    """Ngjarje: rruga u->v bllokohet. Kthen True nëse rruga ekziston.
+    Përdor API-n e grafut, që rrit graph.version dhe e bën të pavlefshëm
+    cache-in e rrugëve (scheduler e kyç cache-in me version)."""
+    return graph.set_route_available(u, v, False)
 
 
 def collapse_wormhole(graph):
     """Ngjarje: një wormhole aktiv shembet. Kthen (u, v) ose None."""
-    for u in range(graph.n):
-        for r in graph.adj[u]:
-            if r.wormhole and r.available:
-                r.available = False
-                return (r.source, r.target)
+    for r in list(graph.edge.values()):
+        if r.wormhole and r.available:
+            graph.set_route_available(r.source, r.target, False)
+            return (r.source, r.target)
     return None
 
 
@@ -79,7 +87,8 @@ def replan(graph, ships, missions, plan, failed, affected_ids):
     for m in todo:
         m.status = "pending"
     new_plan, new_failed = greedy_schedule(graph, temp_ships, todo)
-    return keep + new_plan, failed + new_failed
+    merged = keep + new_plan
+    return merged, _normalize_failed(merged, failed + new_failed)
 
 
 def reduce_production(planet, factor=0.4):
@@ -97,18 +106,14 @@ def population_spike(planet, factor=1.5):
 
 def mechanical_failure(ship, delay=30.0, speed_factor=0.6):
     """Ngjarje: defekt mekanik i anijes (ngadalësohet dhe vonohet)."""
-    ship.speed *= speed_factor
+    ship.speed = max(1e-6, ship.speed * speed_factor)
     ship.available_at += delay
 
 
 def increase_risk(graph, u, v, new_risk=0.5, new_reliability=0.6):
-    """Ngjarje: rruga u->v bëhet shumë më e rrezikshme. Kthen True nëse ekziston."""
-    for r in graph.adj[u]:
-        if r.target == v:
-            r.risk = new_risk
-            r.reliability = new_reliability
-            return True
-    return False
+    """Ngjarje: rruga u->v bëhet shumë më e rrezikshme. Kthen True nëse ekziston.
+    Përdor API-n e grafut, që rrit graph.version (cache-i i rrugëve pavlefshëm)."""
+    return graph.update_route_risk(u, v, new_risk, new_reliability)
 
 
 def schedule_new_mission(graph, ships, missions, plan, failed, new_mission):
@@ -122,21 +127,31 @@ def schedule_new_mission(graph, ships, missions, plan, failed, new_mission):
     temp_ships = _ship_state(ships, plan)
     new_plan, new_failed = greedy_schedule(graph, temp_ships, [new_mission])
     if new_plan:
-        return plan + new_plan, failed + new_failed
+        merged = plan + new_plan
+        return merged, _normalize_failed(merged, failed + new_failed)
 
     all_missions = list(missions)
     if all(m.id != new_mission.id for m in all_missions):
         all_missions.append(new_mission)
     by_id = {m.id: m for m in all_missions}
-    victims = {e[0] for e in plan if by_id[e[0]].priority > new_mission.priority}
+    victims = {e[0] for e in plan
+               if by_id.get(e[0]) is not None
+               and by_id[e[0]].priority > new_mission.priority}
     victims.add(new_mission.id)
     cand_plan, cand_failed = replan(graph, ships, all_missions, plan, failed, victims)
     scheduled = any(e[0] == new_mission.id for e in cand_plan)
     if scheduled and plan_score(cand_plan, all_missions) > plan_score(plan, all_missions):
         return cand_plan, cand_failed
-    # ndërprerja nuk ia vlen: ruaj planin origjinal dhe regjistro dështimin
+
+    # Ndërprerja nuk ia vlen: ruaj planin origjinal dhe rikthe statuset,
+    # përfshirë misionet e kaskadës që replan i pati kaluar në "pending".
+    plan_ids = {e[0] for e in plan}
+    failed_set = set(failed)
     for m in all_missions:
-        if m.id in victims and m.id != new_mission.id:
+        if m.id in plan_ids:
             m.status = "assigned"
-    new_mission.status = "failed"
-    return plan, failed + [new_mission.id]
+        elif m.id == new_mission.id or m.id in failed_set:
+            m.status = "failed"
+        else:
+            m.status = "pending"
+    return plan, _normalize_failed(plan, failed + [new_mission.id])

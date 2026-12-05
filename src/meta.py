@@ -1,5 +1,5 @@
 import time
-from scheduler import greedy_schedule
+from scheduler import greedy_schedule, hybrid_schedule
 from infrastructure import knapsack_dp, knapsack_branch_and_bound
 from flow import allocate_mcf
 from models import RESOURCES
@@ -23,11 +23,19 @@ class MetaOptimizer:
             return 10
         return 5
 
-    def schedule(self, graph, ships, missions):
-        k = self.choose_top_k(len(missions))
+    def schedule(self, graph, ships, missions, time_budget=10.0):
+        n = len(missions)
+        k = self.choose_top_k(n)
+        if n <= 300:
+            self._note("skedulimi", f"Hybrid (Greedy+SA+LS+Repair) me top_k={k}",
+                       f"{n} misione, mjaftueshëm i vogël për metaheuristikë")
+            plan, failed, *_ = hybrid_schedule(
+                graph, ships, missions, top_k=k, time_budget=time_budget)
+            return plan, failed
         self._note("skedulimi", f"Greedy me top_k={k}",
-                   f"{len(missions)} misione")
-        return greedy_schedule(graph, ships, missions, top_k=k)
+                   f"{n} misione, shumë i madh për metaheuristikë brenda buxhetit")
+        return greedy_schedule(graph, ships, missions, top_k=k,
+                               time_budget=time_budget)
 
     def infrastructure(self, facilities, budget, max_nodes=200000):
         """Knapsack: Branch and Bound është i saktë dhe zakonisht shumë i shpejtë

@@ -25,7 +25,9 @@ def main(size="small"):
 
     # 1. Parashikimi
     shortages = predict_shortages(planets, horizon=120)
-    proactive = shortages_to_missions(shortages, planets)[:200]
+    next_mission_id = (max(mm.id for mm in missions) + 1) if missions else 0
+    proactive = shortages_to_missions(
+        shortages[:200], planets, next_id=next_mission_id, max_missions=200)
     all_missions = missions + proactive
     total_need = sum(n for _, _, _, n in shortages) or 1.0
 
@@ -55,13 +57,18 @@ def main(size="small"):
         replan_times.append(time.time() - t)
     if plan:
         sid = Counter(e[1] for e in plan).most_common(1)[0][0]
-        ships[sid].alive = False
+        for sh in ships:
+            if sh.id == sid:
+                sh.alive = False
+                break
         aff = affected_by_ship(plan, sid)
         t = time.time()
         plan, failed = replan(g, ships, all_missions, plan, failed, aff)
         replan_times.append(time.time() - t)
 
-    # 6. Statistikat
+    # 6. Statistikat (failed rillogaritet nga plani që të mos ketë dublime)
+    planned_ids = {e[0] for e in plan}
+    failed = [mm.id for mm in all_missions if mm.id not in planned_ids]
     stats = plan_statistics(g, plan, all_missions)
     survival, at_risk = population_survival(planets, plan, all_missions)
     waste = resource_waste(planets, meta.shipments)

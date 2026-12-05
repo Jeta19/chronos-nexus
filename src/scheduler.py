@@ -5,13 +5,15 @@ from dataclasses import replace
 from graph import WEIGHTS
 
 # Numëruesit e punës së skedulimit (për statistikat e search-space reduction)
-SCHED_STATS = {"possible": 0, "evaluated": 0, "pruned_infeasible": 0}
+SCHED_STATS = {"possible": 0, "evaluated": 0, "pruned_infeasible": 0,
+               "fuel_used": 0.0}
 
 
 def reset_scheduler_stats():
     SCHED_STATS["possible"] = 0
     SCHED_STATS["evaluated"] = 0
     SCHED_STATS["pruned_infeasible"] = 0
+    SCHED_STATS["fuel_used"] = 0.0
 
 
 def mission_weights(m):
@@ -56,7 +58,7 @@ def greedy_schedule(graph, ships, missions, max_missions=None, top_k=10,
     alive_ships = [s for s in ships if s.alive]
     if cache is None:
         cache = {}
-    ver = getattr(graph, "version", 0)
+    ver = (getattr(graph, "version", 0), getattr(graph, "uncertainty", True))
     use_bi = hasattr(graph, "bidirectional_astar")
     planets = graph.planets
     min_fuel_ratio = getattr(graph, "_min_fuel_ratio", 0.0)
@@ -80,7 +82,7 @@ def greedy_schedule(graph, ships, missions, max_missions=None, top_k=10,
         todo = todo[:max_missions]
 
     for idx, m in enumerate(todo):
-        if time_budget is not None and (idx & 31) == 0 and (time.time() - t_start) >= time_budget:
+        if time_budget is not None and (time.time() - t_start) >= time_budget:
             for rem in todo[idx:]:
                 rem.status = "failed"
                 failed.append(rem.id)
@@ -170,7 +172,9 @@ def greedy_schedule(graph, ships, missions, max_missions=None, top_k=10,
             if not p1:
                 continue
             d1, f1, std1 = graph.path_travel_metrics(p1)
-            if f1 > s.fuel_capacity:
+            # Tanku duhet të mbajë të dyja leg-ët (pickup + ngarkesë); refuel
+            # supozohet në portin e origjinës (kostoja operuese e mbulon).
+            if f1 + f2 > s.fuel_capacity:
                 continue
             travel = (d1 + d2) / s.speed
             safety = time_sigma * math.hypot(std1, std2)
@@ -191,6 +195,9 @@ def greedy_schedule(graph, ships, missions, max_missions=None, top_k=10,
             continue
 
         arrive, s, start, p1, p2, cost = best
+        for path_part in (p1, p2):
+            for a, b in zip(path_part, path_part[1:]):
+                SCHED_STATS["fuel_used"] += graph.edge[(a, b)].fuel_cost
         free_at[s.id] = arrive
         loc[s.id] = m.destination
         m.status = "assigned"
@@ -330,6 +337,10 @@ def genetic_schedule(graph, ships, missions, pop_size=8, generations=5,
         if sc > best_score:
             best_score, best_plan, best_failed = sc, p, f
 
+    if best_plan is None:   # buxheti mbaroi para se të vlerësohej ndonjë kromozom
+        p, f = greedy_schedule(graph, ships, missions, top_k=top_k, cache=cache)
+        return p, f, plan_score(p, missions)
+
     for _ in range(generations):
         if time_budget is not None and (time.time() - t_start) >= time_budget:
             break
@@ -379,8 +390,10 @@ def hybrid_schedule(graph, ships, missions, top_k=10, iterations=12, seed=42, ti
         return m.importance * (6 - m.priority)
 
     # 1. Zgjidhja fillestare me Greedy
+    t_g0 = time.time()
     curr_plan, curr_failed = greedy_schedule(
-        graph, ships, missions, top_k=top_k, cache=cache)
+        graph, ships, missions, top_k=top_k, cache=cache, time_budget=time_budget)
+    t_greedy = max(1e-6, time.time() - t_g0)   # kosto e një kalimi të plotë (për buxhet)
     greedy_score = curr_score = best_score = plan_score(curr_plan, missions)
     best_plan, best_failed = curr_plan, curr_failed
     improvements = 0
@@ -423,21 +436,27 @@ def hybrid_schedule(graph, ships, missions, top_k=10, iterations=12, seed=42, ti
                 improvements += 1
         temp *= 0.85
 
-    # 3. Local Search (brenda kohës së mbetur)
+    # 3. Local Search (vetëm nëse mbetet buxhet për të paktën një kalim)
     rem_time = max(0.0, t_start + time_budget - time.time()) if time_budget is not None else None
-    if rem_time is None or rem_time > 0.2:
+    if rem_time is None:
+        ls_rounds = 3
+    else:
+        ls_rounds = max(1, min(3, int(rem_time / t_greedy)))
+    if rem_time is None or rem_time > 0.5 * t_greedy:
         best_plan, best_failed, best_score, ls_imp = local_search(
             graph, ships, missions, best_plan, best_failed,
-            rounds=3, top_k=top_k, cache=cache, time_budget=rem_time)
+            rounds=ls_rounds, top_k=top_k, cache=cache, time_budget=rem_time)
         improvements += ls_imp
 
-    # 4. Constraint Repair final për misionet e dështuara
-    rep_plan, rep_failed = constraint_repair(
-        graph, ships, missions, best_plan, best_failed, top_k=top_k * 2, cache=cache)
-    rep_score = plan_score(rep_plan, missions)
-    if rep_score > best_score:
-        best_plan, best_failed, best_score = rep_plan, rep_failed, rep_score
-        improvements += 1
+    # 4. Constraint Repair final (vetëm nëse mbetet buxhet i mjaftueshëm)
+    rem2 = max(0.0, t_start + time_budget - time.time()) if time_budget is not None else None
+    if rem2 is None or rem2 > 0.5 * t_greedy:
+        rep_plan, rep_failed = constraint_repair(
+            graph, ships, missions, best_plan, best_failed, top_k=top_k * 2, cache=cache)
+        rep_score = plan_score(rep_plan, missions)
+        if rep_score > best_score:
+            best_plan, best_failed, best_score = rep_plan, rep_failed, rep_score
+            improvements += 1
 
     assigned_ids = {e[0] for e in best_plan}
     for m in missions:

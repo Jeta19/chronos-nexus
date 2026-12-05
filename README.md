@@ -278,30 +278,35 @@ hybrid_schedule(missions, ships, top_k, time_budget):
 
 | Pjesa | Pse është e vështirë | Çka përdorim |
 |---|---|---|
-| Skedulimi i misioneve me anije, afate dhe kapacitete | Lidhet me job-shop scheduling dhe vehicle routing (NP-hard) | Greedy + pruning + Local Search |
-| Knapsack i infrastrukturës | 0/1 Knapsack është NP-hard (por pseudo-polinomial) | DP për saktësi, B&B për pruning, Greedy për shpejtësi |
-| Rrugë me disa objektiva njëkohësisht | Gjetja e të gjitha rrugëve Pareto është NP-hard | Shumë objektiva të kombinuar në një kosto të ponderuar, e zgjidhur në kohë polinomiale |
+| Skedulimi i misioneve me anije, afate dhe kapacitete | Lidhet me job-shop scheduling dhe vehicle routing with time windows (NP-hard) | Greedy me pruning, pastaj Hybrid: Simulated Annealing, Local Search, Constraint Repair; Algoritëm Gjenetik si krahasim |
+| Knapsack i infrastrukturës | 0/1 Knapsack është NP-hard (pseudo-polinomial) | Branch and Bound (i saktë), DP si rezervë, Greedy si bazë |
+| Rrugë me disa objektiva njëkohësisht | Gjetja e të gjitha rrugëve Pareto mund të jetë eksponenciale | Kosto e peshuar për skedulim; rrugë Pareto për analizë (eksperimenti 7) |
+| Zgjedhja e algoritmit sipas buxhetit | Problem i përzgjedhjes së algoritmit | Meta-Optimizer me kosto të vlerësuar |
 
-Zgjidhja e saktë e skedulimit eksploron një hapësirë eksponenciale (kombinime anije-mision-kohë), ndaj përdorim heuristika. Min-Cost Flow, në të kundërt, zgjidhet saktë në kohë polinomiale.
+Zgjidhja e saktë e skedulimit eksploron një hapësirë eksponenciale (kombinime anije-mision-kohë), prandaj përdorim heuristika dhe metaheuristika me kufi kohor. Min-Cost Flow zgjidhet saktë në kohë polinomiale, dhe pruning-u me k donatorë e shpejton pa humbur optimumin në të dhënat tona (k=20).
 
 ## 9. Kompleksiteti
 
-V = planetë, E = rrugë, M = misione, S = anije, K = top_k, n = objekte, B = buxheti, u = njësia e rrumbullakimit, A = misionet e prekura, F = augmentimet e flow-it, R = llojet e burimeve.
+V = planetë, E = rrugë, M = misione, S = anije, K = top_k, n = objekte, B = buxheti, u = njësia e rrumbullakimit, A = misionet e prekura, F = augmentimet e flow-it, R = llojet e burimeve, I = iteracionet e SA (maksimumi 12), P = madhësia e popullatës.
 
 | Algoritmi | Koha (rasti më i keq) | Hapësira | Vërejtje |
 |---|---|---|---|
 | Dijkstra | O((V + E) log V) | O(V) | |
-| A* | O((V + E) log V) | O(V) | Në praktikë eksploron shumë më pak nyje |
-| Parashikimi | O(V * R + P log P) | O(P) | P = mungesat e gjetura |
-| Min-Cost Flow (SSP + SPFA) | O(F * V' * E') | O(V' + E') | V', E' = rrjeti i flow-it, F augmentime (62 në small, 591 në medium) |
-| Greedy scheduler | O(M log M + M * (S log S + K * E log V)) | O(V + M + cache) | K konstante |
-| Local Search | O(raunde * koha e Greedy) | njëlloj | |
-| Knapsack DP | O(n * B/u) | O(n * B/u) | Pseudo-polinomial |
+| A* | O((V + E) log V) | O(V) | Në praktikë 41% më pak nyje |
+| A* dypalësh | O((V + E) log V) | O(V) | Në praktikë 92% më pak nyje (10.15) |
+| Parashikimi me indeks hapësinor | O(S * k log k) tipike | O(P) | Rasti i keq O(D log D) |
+| Min-Cost Flow (SSP + SPFA) | O(F * V' * E') | O(V' + E') | k kufizon kandidatët: rrjeti O(R * k) në vend të O(D * R) |
+| Greedy scheduler | O(M log M + M * (S + K * E log V)) | O(V + M + cache) | K konstante; cache i lidhur me version |
+| Local Search | O(raunde * Greedy) | njëlloj | maksimumi 3 raunde |
+| Simulated Annealing | O(I * Greedy) | O(M) | I <= 12 |
+| Hybrid | O((2 + I + raunde) * Greedy), maksimumi rreth 17 kalime | O(M + cache) | respekton buxhetin kohor |
+| Algoritëm Gjenetik | O(P * (gjeneratat + 1) * Greedy) | O(P * M) | rreth 40 kalime me P=8, 4 gjenerata |
+| Knapsack DP | O(n * B/u) | O(n * B/u) | pseudo-polinomial |
 | Knapsack Greedy | O(n log n) | O(n) | |
-| Knapsack B&B | O(2^n) | O(n) | Në praktikë shumë më pak (shih 10.4) |
-| Re-planning | O(M * L + A * (S log S + K * E log V)) | O(M) | Në vend të të gjithë M |
+| Knapsack B&B | O(2^n) | O(n) | në praktikë 114 nyje për n=40 (10.15) |
+| Re-planning | O(M * L + A * (S + K * E log V)) | O(M) | në vend të të gjithë M |
 
-Kompleksiteti i observuar dallon nga ai teorik, shih shkallëzimin në 10.7.
+Kompleksiteti i observuar dallon nga ai teorik: pruning-u (kufiri i poshtëm, `top_k`) dhe cache-i e ulin shumë punën reale (80.8% reduktim, seksioni 10.17). Shkallëzimi real matet në 10.14 dhe 10.15.
 
 ## 10. Eksperimentet
 

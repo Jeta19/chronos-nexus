@@ -98,18 +98,27 @@ PlanScore = SUM over missions done ( importance * (6 - priority) * 100 ) - 0.01 
 
 **Knapsack.** Maksimizo SUM(value_i * x_i) me kusht SUM(cost_i * x_i) <= B, x_i në {0,1}.
 
-**CivilizationScore** (funksioni global):
+**CivilizationScore** (funksioni global, siç llogaritet në `main.py`):
 
 ```
-CivilizationScore = Mission Success + Resource Security + Economic Growth
-                    - Transport/10000 - Risk/10
+CivilizationScore = Mission Success + Resource Security + Population
+                    + Economic + Scientific + Territorial
+                    - Transport/10000 - Risk/10 - Waste% - Fuel/10000 - Time/100
 
 Mission Success   = 100 * misione të kryera / misione gjithsej
 Resource Security = 100 * (1 - nevoja e paplotësuar / nevoja totale)
-Economic Growth   = vlera e infrastrukturës / 100
+Population        = popullsia e mbijetuar (%) + ndikimi i infrastrukturës (spitale)
+Economic          = ndikimi i fermave, fabrikave, centraleve, minierave
+Scientific        = ndikimi i stacioneve kërkimore
+Territorial       = ndikimi i portave hapësinorë dhe sistemeve mbrojtëse
+Transport         = kosto e Min-Cost Flow
+Risk              = rreziku total i rrugëve të planit
+Waste%            = humbja si përqindje e prodhimit
+Fuel              = karburanti total i planit (energji)
+Time              = koha totale e ekzekutimit në sekonda (kosto llogaritëse)
 ```
 
-Peshat janë zgjedhur që çdo komponent të jetë afërsisht në shkallën 0 deri 100, që asnjë të mos dominojë. Janë zgjedhje jonë dhe nuk janë optimizuar eksperimentalisht. Kjo mbulon vetëm një pjesë të termave të kërkuar nga detyra (shih Kufizimet).
+Peshat (pjesëtimet me 10000, 10, 100) i sjellin termat në një shkallë afërsisht të krahasueshme me përqindjet 0 deri 100, që asnjë të mos dominojë. Janë zgjedhje jonë dhe nuk janë optimizuar eksperimentalisht. Për këtë arsye vlera absolute e score-it (p.sh. negative në large) duhet lexuar si krahasim mes ekzekutimeve, jo si përqindje.
 
 ## 5. Supozimet
 
@@ -127,7 +136,7 @@ Peshat janë zgjedhur që çdo komponent të jetë afërsisht në shkallën 0 de
 | Lista e fqinjësisë `adj[u]` | Grafi | Memorie O(V + E), kalim i shpejtë i fqinjëve |
 | Min-heap (`heapq`) | Dijkstra dhe A* | Nxjerrja e minimumit në O(log n) |
 | Dict `dist`, `prev`, set `done` | Kërkimi i rrugës | Ruhen vetëm nyjet e vizituara, jo gjithë grafi |
-| Dict cache `(a, b, w) -> (kosto, rruga)` | Scheduler | Memoizim: asnjë rrugë nuk llogaritet dy herë |
+| Dict cache `(version, a, b, w, cap) -> (kosto, rruga)` | Scheduler | Memoizim: asnjë rrugë nuk llogaritet dy herë; versioni i grafit e pavlefëson cache-in pas ngjarjeve |
 | Dict `free_at[ship]`, `loc[ship]` | Scheduler | Gjendja e anijeve, përditësim në O(1) |
 | Rrjeti i mbetur (lista skajesh me skaj të kundërt) | Min-Cost Flow | Përditësim i shpejtë i fluksit |
 | Deque | SPFA në Min-Cost Flow | Radhë për nyjet që duhen rishikuar |

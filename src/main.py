@@ -1,6 +1,5 @@
 import sys
 import time
-import tracemalloc
 from collections import Counter
 
 from generator import generate_galaxy, SIZES
@@ -13,9 +12,44 @@ from stats import (plan_statistics, population_survival, resource_waste,
 from events import block_route, affected_by_route, affected_by_ship, replan
 
 
-def main(size="small"):
+def peak_memory_mb():
+    """Memoria maksimale e procesit në MB (punon në Windows, Linux, macOS)."""
+    try:
+        import resource                       # Linux / macOS
+        v = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return v / 1024.0 if sys.platform != "darwin" else v / 1024.0 / 1024.0
+    except ImportError:
+        pass
+    try:                                      # Windows (pa paketa shtesë)
+        import ctypes
+        from ctypes import wintypes
+
+        class PMC(ctypes.Structure):
+            _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD),
+                        ("PeakWorkingSetSize", ctypes.c_size_t),
+                        ("WorkingSetSize", ctypes.c_size_t),
+                        ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                        ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                        ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                        ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                        ("PagefileUsage", ctypes.c_size_t),
+                        ("PeakPagefileUsage", ctypes.c_size_t)]
+
+        pmc = PMC()
+        pmc.cb = ctypes.sizeof(PMC)
+        k32 = ctypes.windll.kernel32
+        k32.GetCurrentProcess.restype = wintypes.HANDLE
+        ctypes.windll.psapi.GetProcessMemoryInfo.argtypes = [
+            wintypes.HANDLE, ctypes.POINTER(PMC), wintypes.DWORD]
+        ok = ctypes.windll.psapi.GetProcessMemoryInfo(
+            k32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb)
+        return pmc.PeakWorkingSetSize / 1024.0 / 1024.0 if ok else 0.0
+    except Exception:
+        return 0.0
+
+
+def main(size="small", time_budget=30.0, mem_budget_mb=512.0):
     p, r, m, s = SIZES[size]
-    tracemalloc.start()
     t0 = time.time()
     reset_scheduler_stats()
 
@@ -36,7 +70,7 @@ def main(size="small"):
     shipped = sum(q for _, _, _, q in meta.shipments)
 
     # 3. Skedulimi
-    plan, failed = meta.schedule(g, ships, all_missions)
+    plan, failed = meta.schedule(g, ships, all_missions, time_budget=time_budget)
 
     # 4. Infrastruktura
     infra_value, infra_cost, chosen = meta.infrastructure(facilities, 5000)
@@ -74,8 +108,10 @@ def main(size="small"):
     waste = resource_waste(planets, meta.shipments)
     produced = sum(sum(pl.production.values()) for pl in planets) * 120
     waste_pct = 100 * waste / produced
-    _, peak = tracemalloc.get_traced_memory()
     total_time = time.time() - t0
+    peak_mb = peak_memory_mb()
+    time_ok = total_time <= time_budget
+    mem_ok = peak_mb <= mem_budget_mb
 
     evaluated, possible = SCHED_STATS["evaluated"], SCHED_STATS["possible"]
     reduction = 100 * (1 - evaluated / possible) if possible else 0.0
@@ -127,7 +163,11 @@ def main(size="small"):
     print(f"Gjendje të Knapsack DP: {dp_states}")
     print(f"Gjendje gjithsej të eksploruara: "
           f"{g.nodes_explored + evaluated + dp_states}")
-    print(f"Koha totale: {total_time:.2f}s, memoria maksimale: {peak / 1024 / 1024:.1f} MB")
+    print(f"Koha totale: {total_time:.2f}s, memoria maksimale: {peak_mb:.1f} MB")
+    print(f"Buxheti: koha {total_time:.2f}s / {time_budget:.0f}s "
+          f"({'OK' if time_ok else 'TEJKALUAR'}), "
+          f"memoria {peak_mb:.1f} / {mem_budget_mb:.0f} MB "
+          f"({'OK' if mem_ok else 'TEJKALUAR'})")
     print()
     print("Vendimet e Meta-Optimizer:")
     for comp, choice, reason in meta.log:
@@ -143,4 +183,7 @@ def main(size="small"):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "small")
+    size = sys.argv[1] if len(sys.argv) > 1 else "small"
+    tb = float(sys.argv[2]) if len(sys.argv) > 2 else 30.0
+    mb = float(sys.argv[3]) if len(sys.argv) > 3 else 512.0
+    main(size, tb, mb)

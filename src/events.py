@@ -71,7 +71,7 @@ def _ship_state(ships, plan):
             for s in ships]
 
 
-def replan(graph, ships, missions, plan, failed, affected_ids):
+def replan(graph, ships, missions, plan, failed, affected_ids, now=0.0):
     """Re-planning inkremental: mban misionet e pa prekura dhe riplanifikon
     vetëm ato të prekura (përfshirë misionet pasuese në të njëjtat anije),
     duke filluar nga gjendja e anijeve pas pjesës së mbajtur.
@@ -79,9 +79,12 @@ def replan(graph, ships, missions, plan, failed, affected_ids):
     Kthen (plani_i_ri, lista_e_dështuar_e_re).
     """
     by_id = {m.id: m for m in missions}
-    all_affected = _cascade_affected(plan, affected_ids)
+    done = {e[0] for e in plan if e[3] <= now}      # të përfunduara: nuk preken
+    all_affected = _cascade_affected(plan, set(affected_ids) - done) - done
     keep = [e for e in plan if e[0] not in all_affected]
     temp_ships = _ship_state(ships, keep)
+    for s in temp_ships:
+        s.available_at = max(s.available_at, now)
 
     todo = [by_id[i] for i in all_affected if i in by_id]
     for m in todo:
@@ -155,3 +158,23 @@ def schedule_new_mission(graph, ships, missions, plan, failed, new_mission):
         else:
             m.status = "pending"
     return plan, _normalize_failed(plan, failed + [new_mission.id])
+
+
+def new_colony(graph, planets, planet, routes):
+    """Ngjarje: zbulohet një koloni e re (planet.id duhet të jetë len(planets))."""
+    planets.append(planet)
+    graph.add_planet(planet)
+    for r in routes:
+        graph.add_route(r)
+
+
+def resource_outage(planet, res):
+    """Ngjarje: burimi bëhet përkohësisht i padisponueshëm.
+    Kthen prodhimin e vjetër, që të rikthehet më vonë."""
+    old = planet.production[res]
+    planet.production[res] = 0.0
+    return old
+
+
+def restore_resource(planet, res, old):
+    planet.production[res] = old

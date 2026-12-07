@@ -70,11 +70,14 @@ class MetaOptimizer:
     def _run_mcf(self, planets, horizon, k):
         total_tr = total_un = 0.0
         shipments = []
+        self.greedy_used = 0
         for res in RESOURCES:
-            ship, tr, un, _ = allocate_mcf(planets, res, horizon=horizon, k=k)
+            ship, tr, un, aug = allocate_mcf(planets, res, horizon=horizon, k=k)
             shipments += [(res, d, r, q) for d, r, q in ship]
             total_tr += tr
             total_un += un
+            if ship and aug == 0:        # allocate_mcf kaloi te Greedy
+                self.greedy_used += 1
         return shipments, total_tr, total_un
 
     def allocate(self, planets, horizon=120):
@@ -87,7 +90,7 @@ class MetaOptimizer:
         elif n <= 20000:
             ladder = [10, 20, 40]
         else:
-            ladder = [10]          # shumë i madh: mos riprovo, kursen kohën
+            ladder = [10]          
 
         for i, k in enumerate(ladder):
             shipments, tr, un = self._run_mcf(planets, horizon, k)
@@ -96,6 +99,10 @@ class MetaOptimizer:
                 reason = (f"{n} planetë" if len(ladder) == 1 else
                           f"{n} planetë, k={k} (provë {i + 1}/{len(ladder)}), "
                           f"e paplotësuar={un:.1f}")
-                self._note("shpërndarja", f"Min-Cost Flow me k={k}", reason)
+                name = f"Min-Cost Flow me k={k}"
+                if self.greedy_used:
+                    name = (f"Greedy për {self.greedy_used} burime (mbi 250 marrës), "
+                            f"MCF për të tjerat, k={k}")
+                self._note("shpërndarja", name, reason)
                 self.shipments = shipments
                 return tr, un

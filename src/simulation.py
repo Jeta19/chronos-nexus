@@ -1,13 +1,4 @@
-"""Simulim i ngjarjeve dinamike: timeline + re-planning inkremental.
 
-Për çdo ngjarje që prish planin, krahason:
-  - re-planim inkremental (vetëm misionet e prekura)
-  - rillogaritje e plotë (greedy mbi të gjitha misionet)
-dhe kontrollon invariante: pa dublime, pa misione njëkohësisht në plan dhe
-të dështuar, pa rrugë të bllokuar në plan, pa misione mbi anije të shkatërruar.
-
-Përdorimi: py simulation.py [small|medium]
-"""
 import random
 import sys
 import time
@@ -21,7 +12,9 @@ from scheduler import greedy_schedule
 from events import (affected_by_route, affected_by_ship, block_route,
                     collapse_wormhole, increase_risk, mechanical_failure,
                     population_spike, reduce_production, replan,
-                    schedule_new_mission)
+                    schedule_new_mission, new_colony, resource_outage,
+                    restore_resource)
+from models import Planet, Route
 
 
 class Simulation:
@@ -214,6 +207,38 @@ class Simulation:
                             f"(shpejtësi -40%, vonesë +30)",
                             aff, lambda: replan(g, ships, allm, self.plan,
                                                 self.failed, aff))
+
+        # 9) zbulohet një koloni e re me mungesë ushqimi
+        base = self.planets[0]
+        cid = len(self.planets)
+        colony = Planet(id=cid, x=base.x + 30, y=base.y + 40, population=5000,
+                        production={"food": 1.0}, consumption={"food": 5.0},
+                        stock={"food": 100.0}, storage_capacity=1000.0,
+                        tech_level=1, defense=1, importance=0.8, kind="colony")
+        links = [Route(a, b, 50.0, 5.0, 50.0, 0.05, 700.0, 0.98)
+                 for a, b in ((base.id, cid), (cid, base.id))]
+        before = len(predict_shortages(self.planets, horizon=120))
+        new_colony(g, self.planets, colony, links)
+        after = len(predict_shortages(self.planets, horizon=120))
+        nid = max(m.id for m in allm) + 1
+        supply = Mission(id=nid, origin=base.id, destination=cid,
+                         cargo_type="food", cargo_amount=380.0,
+                         deadline=1000.0, priority=1, importance=0.8)
+        allm.append(supply)
+        self._bench(f"9) Koloni e re {cid}: mungesa {before} -> {after}",
+                    {nid}, lambda: schedule_new_mission(
+                        g, ships, allm, self.plan, self.failed, supply))
+        print(f"   dërgesa e skeduluar={any(e[0] == nid for e in self.plan)}\n")
+
+        # 10) uji bëhet përkohësisht i padisponueshëm në një planet
+        pl = self.planets[1]
+        before = len(predict_shortages(self.planets, horizon=120))
+        old = resource_outage(pl, "water")
+        during = len(predict_shortages(self.planets, horizon=120))
+        restore_resource(pl, "water", old)
+        after = len(predict_shortages(self.planets, horizon=120))
+        print(f"10) Uji i padisponueshëm në planetin {pl.id}: mungesa "
+              f"{before} -> {during}, pas rikthimit {after}\n")
 
         self.summary()
 

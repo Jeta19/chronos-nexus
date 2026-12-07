@@ -460,7 +460,10 @@ Pas të dy ngjarjeve plani mbeti me 92 misione dhe 0 dështime. Transporti zbret
 | medium (1000, 10,000) | 700 | 300 | 4.1s | 24.2 MB | 30s / 512 MB: OK | Hybrid | 73.1 |
 | medium, buxhet 5s | 700 | 285 | 1.6s | 22.3 MB | OK | Greedy (Hybrid do kërkonte ~5.3s) | 76.1 |
 | large (10,000, 100,000) | 5204 | 787 | 50.6s | 101.2 MB | 60s / 1024 MB: OK | Hybrid (buxheti pothuajse i shteruar nga Greedy) | -337.1 |
+
 | extreme (100,000, 1,000,000) | 50,200 | 9 | 108.6s | 818 MB | 120s / 4096 MB: OK | Greedy top_k=5 (Hybrid do kërkonte ~376s) | n/a |
+
+
 
 Në të gjitha rastet mungesa e paplotësuar e burimeve është 0.0. Buxheti i kohës respektohet: me `py main.py small 0.01 1` skedulimi ndalon herët (27 misione të kryera) dhe raporti tregon `TEJKALUAR`.
 
@@ -468,18 +471,22 @@ Në të gjitha rastet mungesa e paplotësuar e burimeve është 0.0. Buxheti i k
 - Në medium, Hybrid kryen më shumë misione se Greedy (300 kundrejt 285, +5.3%), por `CivilizationScore` del pak më i ulët (73.1 kundrejt 76.1). Arsyeja: `plan_score` i skedulerit shpërblen rëndësinë e misioneve, ndërsa formula e CivilizationScore ndëshkon edhe kostot (karburant, rrezik, transport). Të dyja matin objektiva pak të ndryshëm.
 - Në large, Greedy shpenzon pothuajse gjithë buxhetin (47s nga 60s), kështu që Hybrid nuk ka kohë për përmirësime: 787 misione si Greedy-only. Score negativ do të thotë që penalitetet e kostos tejkalojnë shpërblimin kur vetëm 15% e misioneve kryhen.
 - Shumica e misioneve që dështojnë kanë afate të pamundura ose nuk gjejnë anije të përshtatshme brenda afatit (shih 10.3). Mission Success në small është 39%.
+
 - **Extreme** (100,000 planetë, 1,000,000 rrugë, 50,200 misione) punon brenda buxhetit (108.6s nga 120s, 818 MB nga 4096 MB), por kryen vetëm **9 misione nga 50,200**. Fazat para skedulimit marrin rreth 16s (gjenerimi 5.7s, grafi 2.0s, Min-Cost Flow 8.0s), dhe pjesa tjetër e buxhetit shkon te skeduleri. Shkaku është kosto e skedulerit: për çdo mision filtron të gjitha 2000 anijet në Python (O(M * S), rreth 100 milionë hapa), kështu që buxheti mbaron para se të vlerësohen të gjitha misionet. Pa këtë kufi extreme kishte tejkaluar buxhetin (136s kundrejt 120s); tani skeduleri merr kohën e mbetur (buxheti total minus kohën e shpenzuar, minus 10% rezervë).
+
+- Dataset-i extreme (100,000+ planetë) **nuk u provua**.
+
 
 ### 10.15 Eksperimentet krahasuese (`py experiments.py`, kodi final)
 
-**1) Shkallëzimi (Greedy)**
+**1 Shkallëzimi (Greedy)**
 
 | Dataset | Planetë | Rrugë | Mungesa | Misione | Planifikuar | Nyje | Koha e skedulimit | Memoria RSS |
 |---|---|---|---|---|---|---|---|---|
 | small | 100 | 500 | 31 | 130 | 58 | 4,678 | 0.02s | 22.3 MB |
 | medium | 1000 | 10,000 | 394 | 700 | 299 | 157,554 | 1.55s | 23.4 MB |
 
-**2) Greedy kundrejt Gjenetik kundrejt Hybrid (small, 130 misione)**
+**2 Greedy kundrejt Gjenetik kundrejt Hybrid (small, 130 misione)**
 
 | Algoritmi | Planifikuar | Pikë | Nyje | Koha |
 |---|---|---|---|---|
@@ -487,9 +494,10 @@ Në të gjitha rastet mungesa e paplotësuar e burimeve është 0.0. Buxheti i k
 | Gjenetik (pop=8, gen=4) | 58 | 9603 | 12,742 | 0.10s |
 | Hybrid (SA + LS + Repair) | 59 | 9742 | 14,772 | 0.08s |
 
+
 Hybrid përmirëson Greedy me 1 mision (+1.4% pikë), me koston e 3 herë më shumë nyjeve. Gjenetiku nuk e përmirëson Greedy në small. Përfitimi në small është i vogël sepse shumica e dështimeve vijnë nga afate të pamundura, jo nga renditja e keqe; në medium përfitimi është më i madh (2b).
 
-**2b) Greedy kundrejt Gjenetik kundrejt Hybrid (medium, 700 misione, buxhet 15s)**
+**2b Greedy kundrejt Gjenetik kundrejt Hybrid (medium, 700 misione, buxhet 15s)**
 
 | Algoritmi | Planifikuar | Pikë | Nyje | Koha |
 |---|---|---|---|---|
@@ -499,7 +507,10 @@ Hybrid përmirëson Greedy me 1 mision (+1.4% pikë), me koston e 3 herë më sh
 
 Në medium Hybrid përmirëson Greedy me **14 misione (+4.7%) dhe 6.2% pikë**, me rreth 2.1 herë më shumë nyje dhe 2.7 herë më shumë kohë. Gjenetiku jep +10 misione. Përfitimi i metaheuristikave rritet me madhësinë e problemit: në small +1 mision, në medium +14.
 
-**3) Kërkimi i rrugës (medium, 25 çifte, rrugët janë identike)**
+Hybrid përmirëson Greedy me 1 mision (+1.4% pikë), me koston e 3 herë më shumë nyjeve. Gjenetiku nuk e përmirëson Greedy në këto të dhëna. Përfitimi i metaheuristikave është i vogël sepse shumica e dështimeve vijnë nga afate të pamundura, jo nga renditja e keqe.
+
+
+**3 Kërkimi i rrugës (medium, 25 çifte, rrugët janë identike)**
 
 | Metoda | Kosto mes. | Nyje mes. | Koha mes. |
 |---|---|---|---|
@@ -509,7 +520,7 @@ Në medium Hybrid përmirëson Greedy me **14 misione (+4.7%) dhe 6.2% pikë**, 
 
 A* dypalësh eksploron **92% më pak nyje** se Dijkstra me të njëjtën kosto optimale.
 
-**4) Knapsack (buxhet 5000)**
+**4 Knapsack (buxhet 5000)**
 
 | Dataset | Algoritmi | Vlera | Kosto | Objekte | Nyje | Koha |
 |---|---|---|---|---|---|---|
@@ -522,7 +533,7 @@ A* dypalësh eksploron **92% më pak nyje** se Dijkstra me të njëjtën kosto o
 
 B&B gjen vlerë më të lartë se DP (3617.0 kundrejt 3580.7) sepse DP rrumbullakos kostot në njësi prej 10. B&B është i saktë dhe eksploron vetëm 114 nyje nga 2^40.
 
-**5) Shpërndarja e burimeve: Greedy kundrejt Min-Cost Flow**
+**5 Shpërndarja e burimeve: Greedy kundrejt Min-Cost Flow**
 
 | Dataset | Metoda | Transport | Paplotësuar | Total (me penalitet) | Koha |
 |---|---|---|---|---|---|
@@ -536,7 +547,7 @@ B&B gjen vlerë më të lartë se DP (3617.0 kundrejt 3580.7) sepse DP rrumbulla
 
 k=20 arrin të njëjtin optimum si pa pruning, **12 herë më shpejt**, dhe është 0.6% më i lirë se Greedy. Për këtë arsye Meta-Optimizer rrit k automatikisht (10, 20, 40) derisa mungesa e paplotësuar të zhduket.
 
-**6) Pasiguria në rrugë (medium, 20 çifte)**
+**6 Pasiguria në rrugë (medium, 20 çifte)**
 
 | Modeli | Suksesi mesatar i rrugës | Hop mesatar |
 |---|---|---|
@@ -545,11 +556,12 @@ k=20 arrin të njëjtin optimum si pa pruning, **12 herë më shpejt**, dhe ësh
 
 Modeli me pasiguri rrit probabilitetin e suksesit të rrugës nga 78.6% në 84.2%.
 
-**7) Rrugë Pareto (small).** Për çiftin 50 -> 83 gjenden 3 rrugë jo të dominuara me kompromise të ndryshme (distancë 1928 deri 2425, rrezik 0.68 deri 0.75). Çiftet e tjera kanë 1 zgjidhje dominuese.
+**7 Rrugë Pareto (small).** Për çiftin 50 -> 83 gjenden 3 rrugë jo të dominuara me kompromise të ndryshme (distancë 1928 deri 2425, rrezik 0.68 deri 0.75). Çiftet e tjera kanë 1 zgjidhje dominuese.
 
-**8) Re-planning (small, rruga 18 -> 59 e bllokuar):** inkremental 54 misione, 1,075 nyje, 4 ms; rillogaritje e plotë 55 misione, 4,954 nyje, 19 ms; **4.6x më shpejt**, 0 shkelje.
+**8 Re-planning (small, rruga 18 -> 59 e bllokuar):** inkremental 54 misione, 1,075 nyje, 4 ms; rillogaritje e plotë 55 misione, 4,954 nyje, 19 ms; **4.6x më shpejt**, 0 shkelje.
 
-**9) Efektiviteti i pruning-ut në skedulim (Greedy top_k=10)**
+
+**9 Efektiviteti i pruning-ut në skedulim (Greedy top_k=10)**
 
 | Dataset | Çifte të mundshme anije-mision | Të vlerësuara | Të prera (infeasible) | Reduktimi |
 |---|---|---|---|---|
@@ -558,7 +570,7 @@ Modeli me pasiguri rrit probabilitetin e suksesit të rrugës nga 78.6% në 84.2
 
 Reduktimi rritet me madhësinë e problemit.
 
-**10) Sjellja në rastin më të keq (medium, Greedy top_k=10)**
+**10 Sjellja në rastin më të keq (medium, Greedy top_k=10)**
 
 | Rasti | Planifikuar | Dështuar | Nyje | Vlerësuar / të mundshme | Koha |
 |---|---|---|---|---|---|
@@ -568,6 +580,7 @@ Reduktimi rritet me madhësinë e problemit.
 | vetëm 1 anije | 7 | 693 | 8,987 | 89 / 263 | 0.09s |
 
 Rasti me afate të pamundura është shumë i shpejtë, sepse prerja paraprake i hedh të gjitha misionet pa asnjë kërkim në graf. Rasti i pakufizuar është vetëm 1.4 herë më i ngadaltë se normali, sepse `top_k` kufizon numrin e anijeve të vlerësuara për çdo mision. Rasti më i keq real për skedulerin është numri i madh i anijeve (O(M * S) për filtrimin paraprak), siç tregon extreme në 10.14.
+
 
 ### 10.16 Simulim me 8 ngjarje dinamike (`py simulation.py`, small)
 
@@ -590,7 +603,11 @@ Nga 30,480 çifte mundësish anije-mision, u vlerësuan vetëm 5,852: **80.8% re
 
 ### 10.18 Kufizimet e matjeve
 
+
 Rezultatet janë nga një seed dhe një ekzekutim, pa përsëritje statistikore. Kohët varen nga kompjuteri. Large u provua me buxhet 60s dhe extreme me buxhet 120s.
+
+Rezultatet janë nga një seed dhe një ekzekutim, pa përsëritje statistikore. Kohët varen nga kompjuteri. Large u provua me buxhet 60s; extreme nuk u provua.
+
 
 ## 11. Kufizimet (çka nuk bën sistemi)
 
@@ -604,13 +621,18 @@ Raportojmë me ndershmëri çka mungon ose është i thjeshtuar:
 - **Pruning gjeometrik:** `top_k` anijet sipas vlerësimit mund ta humbasin anijen më të mirë.
 - **Meta-Optimizer:** zgjedh sipas madhësisë dhe kostos së vlerësuar, jo sipas matjes në kohë reale. Konstanta e kostos është kalibruar në këtë kompjuter.
 - **Plan score dhe CivilizationScore** nuk maten njësoj (shih 10.14): më shumë misione nuk do të thotë gjithmonë score më i lartë.
+
 - **Shkallëzimi:** large punon brenda buxhetit (50.6s, 101 MB), por me cilësi të ulët (15% misione). Extreme (100,000 planetë) punon brenda buxhetit, por kryen vetëm 9 nga 50,200 misione, sepse filtrimi i anijeve për çdo mision është O(M * S) në Python. Do të duheshin optimizime shtesë: indeks hapësinor i anijeve, A* me ALT, implementim në C++, ndarje e galaktikës në rajone.
+
+- **Shkallëzimi:** large punon brenda buxhetit (50.6s, 101 MB), por me cilësi të ulët (15% misione). Extreme (100,000+ planetë) nuk u provua; Python do të kërkonte optimizime shtesë (A* me ALT, implementim në C++, ndarje e galaktikës në rajone).
+
 - **CivilizationScore** mbulon termat Mission Success, Resource Security, Population, Economic, Scientific, Territorial dhe zbritjet (transport, rrezik, waste, energji, kohë), por peshat janë zgjedhje jonë dhe nuk janë të justifikuara me eksperimente.
 - Rezultatet janë nga një seed dhe një ekzekutim; seksionet 10.1 deri 10.13 janë nga versione më të vjetra të kodit.
 
 ## 12. Përfundime
 
 - A* dypalësh gjen të njëjtat rrugë optimale si Dijkstra me **92% më pak nyje** (A* i thjeshtë: 41% më pak).
+
 - Pruning në scheduler zvogëlon hapësirën e kërkimit me **81.2%** në small dhe **91.9%** në medium.
 - Re-planning inkremental është **4.8x deri 61.7x** më i shpejtë se rillogaritja e plotë (11.0x gjithsej në 8 ngjarje), me 0 shkelje.
 - Min-Cost Flow me k=20 arrin optimumin 12 herë më shpejt se pa pruning; Meta-Optimizer e zgjedh k automatikisht.
@@ -618,3 +640,12 @@ Raportojmë me ndershmëri çka mungon ose është i thjeshtuar:
 - Hybrid (Greedy + Simulated Annealing + Local Search + Repair) përmirëson Greedy me 1 mision në small dhe me 14 misione (+4.7%, +6.2% pikë) në medium, por jo nëse buxheti shteron para tij (large). Gjenetiku jep +10 misione në medium dhe asnjë në small.
 - Modeli i pasigurisë rrit suksesin e rrugës nga 78.6% në 84.2%.
 - Sistemi respekton buxhetin kohor dhe të memories në small, medium, large (50.6s, 101 MB) dhe extreme (108.6s, 818 MB), por në extreme kryen vetëm 9 nga 50,200 misione.
+
+- Pruning në scheduler zvogëlon hapësirën e kërkimit me **80.8%** në small.
+- Re-planning inkremental është **4.8x deri 61.7x** më i shpejtë se rillogaritja e plotë (11.0x gjithsej në 8 ngjarje), me 0 shkelje.
+- Min-Cost Flow me k=20 arrin optimumin 12 herë më shpejt se pa pruning; Meta-Optimizer e zgjedh k automatikisht.
+- Knapsack: B&B është i saktë dhe eksploron shumë pak nyje; DP humb pak vlerë nga rrumbullakimi.
+- Hybrid (Greedy + Simulated Annealing + Local Search + Repair) përmirëson Greedy me 1 deri 15 misione (+1.4% deri +5.3%), por jo nëse buxheti shteron para tij (large). Gjenetiku nuk dha përmirësim.
+- Modeli i pasigurisë rrit suksesin e rrugës nga 78.6% në 84.2%.
+- Sistemi respekton buxhetin kohor dhe të memories në small, medium dhe large (50.6s, 101 MB).
+

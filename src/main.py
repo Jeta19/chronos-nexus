@@ -70,7 +70,10 @@ def main(size="small", time_budget=30.0, mem_budget_mb=512.0):
     shipped = sum(q for _, _, _, q in meta.shipments)
 
     # 3. Skedulimi
-    plan, failed = meta.schedule(g, ships, all_missions, time_budget=time_budget)
+    # Buxheti i skedulimit = buxheti total minus kohën e shpenzuar deri tani,
+    # minus 10% rezervë për re-planning dhe statistika.
+    sched_budget = max(1.0, time_budget - (time.time() - t0) - 0.1 * time_budget)
+    plan, failed = meta.schedule(g, ships, all_missions, time_budget=sched_budget)
 
     # 4. Infrastruktura
     infra_value, infra_cost, chosen = meta.infrastructure(facilities, 5000)

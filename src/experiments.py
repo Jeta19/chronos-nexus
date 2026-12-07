@@ -1,18 +1,6 @@
-"""Eksperimentet krahasuese të Chronos Nexus.
-
-Gabimet e versionit të vjetër që rregullohen këtu:
-  - tracemalloc ishte aktiv gjatë skedulimit (~10x ngadalësim; kohët e
-    skedulimit dhe memoria ishin të deformuara). Tani maten pa të:
-    koha me time.time(), memoria me peak RSS të procesit.
-  - shortages_to_missions konvertonte TË GJITHA mungesat dhe pastaj priste
-    listën. Tani konvertohen vetëm 200 mungesat e para, me max_missions=200.
-  - mungonte next_id, që mund të krijonte kolizione ID-sh me misionet e
-    gjeneruara (proaktivët fillonin nga 10000).
-
-Përdorimi: py experiments.py
-"""
 import random
 import time
+from dataclasses import replace
 
 from events import affected_by_route, block_route, replan
 from flow import allocate_greedy, allocate_mcf
@@ -23,8 +11,8 @@ from infrastructure import (knapsack_branch_and_bound, knapsack_dp,
 from main import peak_memory_mb
 from models import RESOURCES
 from prediction import predict_shortages, shortages_to_missions
-from scheduler import (genetic_schedule, greedy_schedule, hybrid_schedule,
-                       plan_score)
+from scheduler import (SCHED_STATS, genetic_schedule, greedy_schedule,
+                       hybrid_schedule, plan_score, reset_scheduler_stats)
 
 HORIZON = 120
 MAX_PROACTIVE = 200
@@ -76,21 +64,21 @@ def exp_scaling(data):
     print()
 
 
-def exp_schedulers(d, top_k=10):
-    print("== 2) Skedulimi: Greedy vs GA vs Hybrid (small) ==")
-    print(f"{'algoritmi':22s} {'planif.':>8s} {'dësht.':>7s} {'pikë':>10s} "
+def exp_schedulers(d, top_k=10, ga_budget=10.0, hybrid_budget=5.0):
+    print(f"== 2) Skedulimi: Greedy vs GA vs Hybrid ({d['size']}) ==")
+    print(f"{'algoritmi':24s} {'planif.':>8s} {'dësht.':>7s} {'pikë':>10s} "
           f"{'nyje':>9s} {'kohë':>8s}")
     g, ships, missions = d["graph"], d["ships"], d["missions"]
 
     runs = [
         ("Greedy top_k=%d" % top_k,
          lambda: greedy_schedule(g, ships, missions, top_k=top_k, cache={})),
-        ("GA pop=8 gen=4",
+        (f"GA pop=8 gen=4 ({ga_budget:.0f}s)",
          lambda: genetic_schedule(g, ships, missions, pop_size=8, generations=4,
-                                  top_k=top_k, time_budget=10.0)[:2]),
-        ("Hybrid (SA+LS+Repair)",
+                                  top_k=top_k, time_budget=ga_budget)[:2]),
+        (f"Hybrid ({hybrid_budget:.0f}s)",
          lambda: hybrid_schedule(g, ships, missions, top_k=top_k,
-                                 time_budget=5.0)[:2]),
+                                 time_budget=hybrid_budget)[:2]),
     ]
     for name, run in runs:
         reset_statuses(missions)
@@ -98,7 +86,7 @@ def exp_schedulers(d, top_k=10):
         t = time.time()
         plan, failed = run()
         dt = time.time() - t
-        print(f"{name:22s} {len(plan):8d} {len(failed):7d} "
+        print(f"{name:24s} {len(plan):8d} {len(failed):7d} "
               f"{plan_score(plan, missions):10.0f} "
               f"{g.nodes_explored - n0:9d} {dt:7.2f}s")
 
@@ -197,7 +185,7 @@ def exp_flow(data):
           f"{'paplotësuar':>12s} {'TOTAL':>14s} {'kohë':>8s}")
     variants = {
         "small": ("Greedy", 5, 10, None),
-        "medium": ("Greedy", 5, 10),
+        "medium": ("Greedy", 5, 10, 20, None),
     }
     for size, kinds in variants.items():
         planets = data[size]["planets"]
@@ -303,15 +291,63 @@ def exp_replan(d):
           f"shkelje (rrugë e bllokuar ende në plan): {violations}")
 
 
+def exp_pruning(data):
+    print("== 9) Efektiviteti i pruning-ut në skedulim (Greedy top_k=10) ==")
+    print(f"{'dataset':8s} {'të mundshme':>12s} {'të vlerësuara':>14s} "
+          f"{'të prera (infeasible)':>22s} {'reduktimi':>10s}")
+    for size, d in data.items():
+        reset_statuses(d["missions"])
+        reset_scheduler_stats()
+        greedy_schedule(d["graph"], d["ships"], d["missions"], top_k=10, cache={})
+        possible, evaluated = SCHED_STATS["possible"], SCHED_STATS["evaluated"]
+        pruned = SCHED_STATS["pruned_infeasible"]
+        red = 100 * (1 - evaluated / possible) if possible else 0.0
+        print(f"{size:8s} {possible:12d} {evaluated:14d} {pruned:22d} {red:9.1f}%")
+        reset_statuses(d["missions"])
+    print()
+
+
+def exp_worst_case(d, time_budget=60.0):
+    print("== 10) Sjellja në rastin më të keq (medium, Greedy top_k=10) ==")
+    base = d["missions"]
+    variants = (
+        ("normale", d["ships"], base),
+        ("afate të pamundura (0.5)", d["ships"],
+         [replace(m, deadline=0.5, status="pending") for m in base]),
+        ("afate të pakufizuara", d["ships"],
+         [replace(m, deadline=1e9, status="pending") for m in base]),
+        ("vetëm 1 anije", d["ships"][:1], base),
+    )
+    print(f"{'rasti':28s} {'planif.':>8s} {'dësht.':>7s} {'nyje':>9s} "
+          f"{'vlerësuar/mundshëm':>20s} {'kohë':>8s}")
+    g = d["graph"]
+    for name, ships, missions in variants:
+        reset_statuses(missions)
+        reset_scheduler_stats()
+        n0 = g.nodes_explored
+        t = time.time()
+        plan, failed = greedy_schedule(g, ships, missions, top_k=10, cache={},
+                                       time_budget=time_budget)
+        dt = time.time() - t
+        ev, po = SCHED_STATS["evaluated"], SCHED_STATS["possible"]
+        print(f"{name:28s} {len(plan):8d} {len(failed):7d} "
+              f"{g.nodes_explored - n0:9d} {f'{ev}/{po}':>20s} {dt:7.2f}s")
+    reset_statuses(base)
+    print()
+
+
 if __name__ == "__main__":
     random.seed(42)
     data = {"small": build("small"), "medium": build("medium")}
 
     exp_scaling(data)
     exp_schedulers(data["small"])
+    exp_schedulers(data["medium"], ga_budget=15.0, hybrid_budget=15.0)
     exp_path_search(data["medium"])
     exp_knapsack(data)
     exp_flow(data)
     exp_uncertainty(data["medium"])
     exp_pareto(data["small"])
     exp_replan(data["small"])
+    exp_pruning(data)
+    exp_worst_case(data["medium"])

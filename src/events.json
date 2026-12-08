@@ -1,0 +1,14 @@
+[
+ {"time": 10, "type": "route_blocked", "target": [18, 59]},
+ {"time": 15, "type": "wormhole_collapse", "target": [65, 35]},
+ {"time": 20, "type": "pirate_blockade", "target": [75, 25]},
+ {"time": 25, "type": "ship_destroyed", "target": 17},
+ {"time": 30, "type": "medical_emergency", "target": 12, "severity": 300},
+ {"time": 35, "type": "production_drop", "target": 0, "severity": 0.6},
+ {"time": 40, "type": "new_colony", "target": 3, "severity": 5000},
+ {"time": 45, "type": "population_increase", "target": 50, "severity": 0.5},
+ {"time": 50, "type": "resource_outage", "target": [1, "water"], "severity": 30},
+ {"time": 55, "type": "new_mission", "target": {"origin": 89, "destination": 65, "cargo_type": "food", "cargo_amount": 200, "deadline": 400, "priority": 1, "importance": 0.9}},
+ {"time": 60, "type": "route_danger", "target": [18, 59], "severity": 0.5},
+ {"time": 65, "type": "mechanical_failure", "target": 9, "severity": 0.4}
+]

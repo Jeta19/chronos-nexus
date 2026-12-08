@@ -22,9 +22,14 @@ def load_galaxy(path):
     return tuple(out[k] for k in TYPES)
 
 
-def save_plan(path, plan, failed, chosen, shortages):
+def save_plan(path, plan, failed, chosen, shortages, shipments=(),
+              replans=(), score=None):
     with open(path, "w", encoding="utf-8") as f:
         json.dump({
+            "score": score,
+            "shperndarja": [{"burimi": r, "nga": a, "te": b, "sasia": round(q, 1)}
+                            for r, a, b, q in shipments],
+            "riplanifikimet": list(replans),
             "misionet": [{"mision": m, "anija": s, "nisja": round(a, 2),
                           "mberritja": round(b, 2), "rruga": p, "kosto": round(c, 2)}
                          for m, s, a, b, p, c in plan],

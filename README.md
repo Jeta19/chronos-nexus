@@ -37,6 +37,8 @@ Qëllimi kryesor është të marrim vendime të mira duke eksploruar sa më pak 
 | `src/simulation.py` | Simulim me 8 ngjarje dinamike dhe kontroll korrektësie |
 | `src/experiments.py` | 8 eksperimente krahasuese (small dhe medium) |
 | `src/io_data.py` | Leximi i galaktikës nga JSON dhe ruajtja e planit (`plan.json`) |
+| `src/event_input.py` | Ngjarjet nga skedari JSON dhe reagimi për secilën |
+| `src/events.json` | Shembull me 12 llojet e ngjarjeve (për small) |
 | `src/test_asserts.py` | Teste automatike me `assert` |
 | `src/test_*.py` | Testet dhe eksperimentet e secilit modul |
 
@@ -63,9 +65,12 @@ py test_uncertainty.py
 py test_constraints.py
 py test_asserts.py                 # teste automatike
 py main.py galaktika.json 60 1024  # galaktikë nga skedari
+py main.py small 30 512 events.json  # ngjarje nga skedari
 ```
 
-**Input dhe output.** Skedari JSON ka listat `planets`, `routes`, `ships`, `missions`, `facilities` me fushat e `models.py` (shih `save_galaxy` në `io_data.py`). Çdo ekzekutim i `main.py` ruan te `plan.json` caktimet e anijeve, orarin, rrugët, infrastrukturën dhe mungesat e parashikuara.
+**Input dhe output.** Skedari JSON ka listat `planets`, `routes`, `ships`, `missions`, `facilities` me fushat e `models.py` (shih `save_galaxy` në `io_data.py`). Çdo ekzekutim i `main.py` ruan te `plan.json` caktimet e anijeve, orarin, rrugët, infrastrukturën dhe mungesat e parashikuara, planin e shpërndarjes, vendimet e ri-planifikimit dhe score-in.
+
+**Ngjarjet.** Çdo ngjarje ka `time`, `type`, `target` dhe `severity`. Llojet: `route_blocked`, `pirate_blockade`, `wormhole_collapse`, `route_danger`, `ship_destroyed`, `mechanical_failure`, `medical_emergency`, `production_drop`, `population_increase`, `new_colony`, `resource_outage`, `new_mission` (shih `events.json`). Pa skedar, `main.py` demonstron dy ngjarje.
 
 Në Linux ose macOS përdor `python3` në vend të `py`. Programi raporton në fund nëse buxheti kohor dhe i memories u respektuan (`OK` ose `TEJKALUAR`). Kur buxheti kohor mbaron, skedulimi ndalon dhe misionet e mbetura shënohen si të dështuara.
 
@@ -245,7 +250,7 @@ Kur ndodh një ngjarje, nuk e rillogarisim krejt planin:
 
 ```
 replan(plan, ngjarja):
-    affected = misionet që përdorin rrugën e ndryshuar (ose anijen e shkatërruar)
+    affected = misionet që përdorin rrugën e ndryshuar (ose anijen e shkatërruar) + misionet pasuese të së njëjtës anije
     keep = plani pa affected
     llogarit gjendjen e anijeve pas keep (koha e lirë, vendndodhja)
     riskedulo vetëm affected me greedy mbi atë gjendje
@@ -477,8 +482,6 @@ Rasti me afate të pamundura është shumë i shpejtë, sepse prerja paraprake i
 - **Kufizime fizike:** supozohet mbushje karburanti në origjinë. Kapaciteti i rrugës kontrollohet për secilin mision veç e veç (pjesa me ngarkesë), jo për përdorim të njëkohshëm.
 - **Infrastruktura:** zgjidhet nga një listë globale me buxhet fiks 5000; koha e ndërtimit dhe ndikimet nuk ndryshojnë gjendjen e planetëve.
 - **Algoritmi hibrid:** janë matur cilësia, koha dhe nyjet, por jo veçmas memoria dhe konvergjenca.
-- **Ngjarjet si input:** ngjarjet (koha, lloji, objekti, ashpërsia) janë të programuara te `simulation.py`; nuk lexohen nga skedari.
-- **Output:** `plan.json` nuk përmban planin e shpërndarjes së burimeve dhe vendimet e ri-planifikimit; këto raportohen vetëm si totale ose në ekran.
 - **Objektivi i shpërndarjes:** optimizohen kostoja e transportit (sipas distancës) dhe penaliteti i mungesës; rreziku dhe waste nuk hyjnë në optimizim.
 - **Anijet:** karburanti aktual dhe besueshmëria e anijes nuk përdoren në skedulim.
 - **CivilizationScore:** peshat janë zgjedhje jonë dhe nuk janë optimizuar.

@@ -1,0 +1,1854 @@
+{
+ "score": 109.4,
+ "shperndarja": [
+  {
+   "burimi": "food",
+   "nga": 26,
+   "te": 2,
+   "sasia": 3527.2
+  },
+  {
+   "burimi": "food",
+   "nga": 86,
+   "te": 4,
+   "sasia": 7.3
+  },
+  {
+   "burimi": "food",
+   "nga": 0,
+   "te": 45,
+   "sasia": 51.2
+  },
+  {
+   "burimi": "food",
+   "nga": 95,
+   "te": 45,
+   "sasia": 599.2
+  },
+  {
+   "burimi": "water",
+   "nga": 40,
+   "te": 8,
+   "sasia": 39.7
+  },
+  {
+   "burimi": "water",
+   "nga": 14,
+   "te": 15,
+   "sasia": 0.7
+  },
+  {
+   "burimi": "water",
+   "nga": 18,
+   "te": 15,
+   "sasia": 1007.3
+  },
+  {
+   "burimi": "water",
+   "nga": 69,
+   "te": 15,
+   "sasia": 257.5
+  },
+  {
+   "burimi": "water",
+   "nga": 27,
+   "te": 22,
+   "sasia": 17735.6
+  },
+  {
+   "burimi": "water",
+   "nga": 47,
+   "te": 22,
+   "sasia": 13.8
+  },
+  {
+   "burimi": "water",
+   "nga": 19,
+   "te": 25,
+   "sasia": 3845.6
+  },
+  {
+   "burimi": "water",
+   "nga": 80,
+   "te": 37,
+   "sasia": 50.7
+  },
+  {
+   "burimi": "water",
+   "nga": 13,
+   "te": 55,
+   "sasia": 45.5
+  },
+  {
+   "burimi": "water",
+   "nga": 11,
+   "te": 60,
+   "sasia": 12.4
+  },
+  {
+   "burimi": "energy",
+   "nga": 9,
+   "te": 1,
+   "sasia": 364.3
+  },
+  {
+   "burimi": "energy",
+   "nga": 7,
+   "te": 21,
+   "sasia": 94.1
+  },
+  {
+   "burimi": "fuel",
+   "nga": 76,
+   "te": 4,
+   "sasia": 16.5
+  },
+  {
+   "burimi": "fuel",
+   "nga": 65,
+   "te": 21,
+   "sasia": 58.8
+  },
+  {
+   "burimi": "fuel",
+   "nga": 16,
+   "te": 37,
+   "sasia": 22.2
+  },
+  {
+   "burimi": "fuel",
+   "nga": 73,
+   "te": 46,
+   "sasia": 787.3
+  },
+  {
+   "burimi": "fuel",
+   "nga": 83,
+   "te": 87,
+   "sasia": 12.2
+  },
+  {
+   "burimi": "fuel",
+   "nga": 51,
+   "te": 96,
+   "sasia": 28.1
+  },
+  {
+   "burimi": "medicine",
+   "nga": 48,
+   "te": 27,
+   "sasia": 210.6
+  },
+  {
+   "burimi": "medicine",
+   "nga": 11,
+   "te": 60,
+   "sasia": 0.4
+  },
+  {
+   "burimi": "medicine",
+   "nga": 38,
+   "te": 65,
+   "sasia": 2.8
+  },
+  {
+   "burimi": "medicine",
+   "nga": 24,
+   "te": 71,
+   "sasia": 16.0
+  },
+  {
+   "burimi": "medicine",
+   "nga": 91,
+   "te": 71,
+   "sasia": 13.3
+  },
+  {
+   "burimi": "minerals",
+   "nga": 31,
+   "te": 30,
+   "sasia": 5.9
+  },
+  {
+   "burimi": "minerals",
+   "nga": 72,
+   "te": 30,
+   "sasia": 1.0
+  },
+  {
+   "burimi": "minerals",
+   "nga": 27,
+   "te": 39,
+   "sasia": 2.4
+  },
+  {
+   "burimi": "minerals",
+   "nga": 46,
+   "te": 57,
+   "sasia": 45.6
+  },
+  {
+   "burimi": "minerals",
+   "nga": 99,
+   "te": 73,
+   "sasia": 7.2
+  },
+  {
+   "burimi": "minerals",
+   "nga": 44,
+   "te": 82,
+   "sasia": 11.3
+  },
+  {
+   "burimi": "minerals",
+   "nga": 60,
+   "te": 82,
+   "sasia": 0.7
+  },
+  {
+   "burimi": "minerals",
+   "nga": 75,
+   "te": 82,
+   "sasia": 95.7
+  },
+  {
+   "burimi": "minerals",
+   "nga": 90,
+   "te": 82,
+   "sasia": 47.8
+  },
+  {
+   "burimi": "materials",
+   "nga": 55,
+   "te": 17,
+   "sasia": 158.0
+  },
+  {
+   "burimi": "materials",
+   "nga": 88,
+   "te": 17,
+   "sasia": 492.6
+  },
+  {
+   "burimi": "materials",
+   "nga": 52,
+   "te": 23,
+   "sasia": 4.3
+  },
+  {
+   "burimi": "materials",
+   "nga": 91,
+   "te": 54,
+   "sasia": 3.6
+  },
+  {
+   "burimi": "materials",
+   "nga": 41,
+   "te": 99,
+   "sasia": 82.3
+  }
+ ],
+ "riplanifikimet": [
+  {
+   "koha": 10,
+   "lloji": "route_blocked",
+   "objekti": [
+    18,
+    59
+   ],
+   "statusi": "trajtuar",
+   "misione_te_prekura": [
+    82,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95
+   ],
+   "ndryshim_anije": [
+    {
+     "mision": 89,
+     "nga": 0,
+     "te": 10
+    },
+    {
+     "mision": 90,
+     "nga": 7,
+     "te": 13
+    },
+    {
+     "mision": 31,
+     "nga": 19,
+     "te": 0
+    },
+    {
+     "mision": 33,
+     "nga": 19,
+     "te": 7
+    },
+    {
+     "mision": 119,
+     "nga": 10,
+     "te": 15
+    },
+    {
+     "mision": 121,
+     "nga": 7,
+     "te": 19
+    },
+    {
+     "mision": 129,
+     "nga": 13,
+     "te": 7
+    },
+    {
+     "mision": 28,
+     "nga": 14,
+     "te": 0
+    },
+    {
+     "mision": 27,
+     "nga": 0,
+     "te": 15
+    }
+   ],
+   "te_anuluara": [
+    82,
+    92,
+    93,
+    94
+   ],
+   "te_shtuara": [],
+   "koha_replan_ms": 10.19
+  },
+  {
+   "koha": 15,
+   "lloji": "wormhole_collapse",
+   "objekti": [
+    65,
+    35
+   ],
+   "statusi": "trajtuar",
+   "misione_te_prekura": [],
+   "ndryshim_anije": [],
+   "te_anuluara": [],
+   "te_shtuara": [],
+   "koha_replan_ms": 0.07
+  },
+  {
+   "koha": 20,
+   "lloji": "pirate_blockade",
+   "objekti": [
+    75,
+    25
+   ],
+   "statusi": "trajtuar",
+   "misione_te_prekura": [
+    89,
+    90,
+    91,
+    110,
+    121
+   ],
+   "ndryshim_anije": [
+    {
+     "mision": 110,
+     "nga": 8,
+     "te": 10
+    },
+    {
+     "mision": 121,
+     "nga": 19,
+     "te": 14
+    }
+   ],
+   "te_anuluara": [
+    89,
+    90,
+    91
+   ],
+   "te_shtuara": [],
+   "koha_replan_ms": 1.84
+  },
+  {
+   "koha": 25,
+   "lloji": "ship_destroyed",
+   "objekti": 17,
+   "statusi": "trajtuar",
+   "misione_te_prekura": [
+    40,
+    80,
+    113,
+    124
+   ],
+   "ndryshim_anije": [
+    {
+     "mision": 40,
+     "nga": 17,
+     "te": 19
+    },
+    {
+     "mision": 113,
+     "nga": 17,
+     "te": 13
+    },
+    {
+     "mision": 124,
+     "nga": 17,
+     "te": 12
+    }
+   ],
+   "te_anuluara": [],
+   "te_shtuara": [],
+   "koha_replan_ms": 2.21
+  },
+  {
+   "koha": 30,
+   "lloji": "medical_emergency",
+   "objekti": 12,
+   "statusi": "trajtuar",
+   "misione_te_prekura": [],
+   "ndryshim_anije": [],
+   "te_anuluara": [],
+   "te_shtuara": [
+    {
+     "mision": 130,
+     "anija": null
+    }
+   ],
+   "koha_replan_ms": 23.28
+  },
+  {
+   "koha": 35,
+   "lloji": "production_drop",
+   "objekti": 0,
+   "statusi": "trajtuar",
+   "misione_te_prekura": [],
+   "ndryshim_anije": [],
+   "te_anuluara": [],
+   "te_shtuara": [
+    {
+     "mision": 131,
+     "anija": null
+    },
+    {
+     "mision": 132,
+     "anija": null
+    },
+    {
+     "mision": 133,
+     "anija": 8
+    }
+   ],
+   "koha_replan_ms": 54.21
+  },
+  {
+   "koha": 40,
+   "lloji": "new_colony",
+   "objekti": 3,
+   "statusi": "trajtuar",
+   "misione_te_prekura": [],
+   "ndryshim_anije": [],
+   "te_anuluara": [],
+   "te_shtuara": [
+    {
+     "mision": 134,
+     "anija": null
+    }
+   ],
+   "koha_replan_ms": 34.33
+  },
+  {
+   "koha": 45,
+   "lloji": "population_increase",
+   "objekti": 50,
+   "statusi": "trajtuar",
+   "misione_te_prekura": [],
+   "ndryshim_anije": [
+    {
+     "mision": 126,
+     "nga": 18,
+     "te": 7
+    },
+    {
+     "mision": 23,
+     "nga": 6,
+     "te": 18
+    },
+    {
+     "mision": 116,
+     "nga": 6,
+     "te": 18
+    },
+    {
+     "mision": 118,
+     "nga": 9,
+     "te": 19
+    },
+    {
+     "mision": 122,
+     "nga": 1,
+     "te": 0
+    },
+    {
+     "mision": 123,
+     "nga": 18,
+     "te": 19
+    },
+    {
+     "mision": 12,
+     "nga": 9,
+     "te": 6
+    },
+    {
+     "mision": 4,
+     "nga": 5,
+     "te": 13
+    },
+    {
+     "mision": 16,
+     "nga": 3,
+     "te": 9
+    },
+    {
+     "mision": 129,
+     "nga": 7,
+     "te": 18
+    },
+    {
+     "mision": 28,
+     "nga": 0,
+     "te": 15
+    },
+    {
+     "mision": 40,
+     "nga": 19,
+     "te": 6
+    },
+    {
+     "mision": 113,
+     "nga": 13,
+     "te": 1
+    },
+    {
+     "mision": 124,
+     "nga": 12,
+     "te": 1
+    }
+   ],
+   "te_anuluara": [
+    15,
+    27
+   ],
+   "te_shtuara": [
+    {
+     "mision": 135,
+     "anija": 13
+    },
+    {
+     "mision": 136,
+     "anija": null
+    },
+    {
+     "mision": 137,
+     "anija": null
+    },
+    {
+     "mision": 138,
+     "anija": 14
+    }
+   ],
+   "koha_replan_ms": 78.91
+  },
+  {
+   "koha": 50,
+   "lloji": "resource_outage",
+   "objekti": [
+    1,
+    "water"
+   ],
+   "statusi": "trajtuar",
+   "misione_te_prekura": [],
+   "ndryshim_anije": [],
+   "te_anuluara": [],
+   "te_shtuara": [
+    {
+     "mision": 139,
+     "anija": null
+    }
+   ],
+   "koha_replan_ms": 21.53
+  },
+  {
+   "koha": 55,
+   "lloji": "new_mission",
+   "objekti": {
+    "origin": 89,
+    "destination": 65,
+    "cargo_type": "food",
+    "cargo_amount": 200,
+    "deadline": 400,
+    "priority": 1,
+    "importance": 0.9
+   },
+   "statusi": "trajtuar",
+   "misione_te_prekura": [],
+   "ndryshim_anije": [],
+   "te_anuluara": [],
+   "te_shtuara": [
+    {
+     "mision": 140,
+     "anija": null
+    }
+   ],
+   "koha_replan_ms": 22.48
+  },
+  {
+   "koha": 60,
+   "lloji": "route_danger",
+   "objekti": [
+    18,
+    59
+   ],
+   "statusi": "trajtuar",
+   "misione_te_prekura": [],
+   "ndryshim_anije": [],
+   "te_anuluara": [],
+   "te_shtuara": [],
+   "koha_replan_ms": 0.08
+  },
+  {
+   "koha": 65,
+   "lloji": "mechanical_failure",
+   "objekti": 9,
+   "statusi": "trajtuar",
+   "misione_te_prekura": [
+    16,
+    81,
+    108,
+    111
+   ],
+   "ndryshim_anije": [
+    {
+     "mision": 16,
+     "nga": 9,
+     "te": 3
+    }
+   ],
+   "te_anuluara": [],
+   "te_shtuara": [],
+   "koha_replan_ms": 2.48
+  },
+  {
+   "koha": 80,
+   "lloji": "resource_restored",
+   "objekti": [
+    1,
+    "water"
+   ],
+   "statusi": "trajtuar",
+   "misione_te_prekura": [],
+   "ndryshim_anije": [],
+   "te_anuluara": [],
+   "te_shtuara": [],
+   "koha_replan_ms": 0.02
+  }
+ ],
+ "misionet": [
+  {
+   "mision": 105,
+   "anija": 13,
+   "nisja": 0.0,
+   "mberritja": 189.77,
+   "rruga": [
+    40,
+    2,
+    42,
+    8
+   ],
+   "kosto": 1581.4
+  },
+  {
+   "mision": 102,
+   "anija": 12,
+   "nisja": 0.0,
+   "mberritja": 165.02,
+   "rruga": [
+    66,
+    67,
+    13,
+    12,
+    57,
+    56,
+    55
+   ],
+   "kosto": 754.56
+  },
+  {
+   "mision": 128,
+   "anija": 4,
+   "nisja": 0.0,
+   "mberritja": 132.43,
+   "rruga": [
+    39,
+    67,
+    27,
+    28,
+    29,
+    39
+   ],
+   "kosto": 2007.31
+  },
+  {
+   "mision": 127,
+   "anija": 8,
+   "nisja": 0.0,
+   "mberritja": 117.24,
+   "rruga": [
+    52,
+    11,
+    23
+   ],
+   "kosto": 1675.73
+  },
+  {
+   "mision": 86,
+   "anija": 1,
+   "nisja": 0.0,
+   "mberritja": 160.67,
+   "rruga": [
+    54,
+    24,
+    25,
+    26,
+    71
+   ],
+   "kosto": 892.12
+  },
+  {
+   "mision": 109,
+   "anija": 11,
+   "nisja": 0.0,
+   "mberritja": 221.74,
+   "rruga": [
+    17,
+    39,
+    41,
+    47,
+    48,
+    55,
+    99
+   ],
+   "kosto": 3257.38
+  },
+  {
+   "mision": 80,
+   "anija": 17,
+   "nisja": 0.0,
+   "mberritja": 23.16,
+   "rruga": [
+    47,
+    48,
+    1,
+    22
+   ],
+   "kosto": 241.83
+  },
+  {
+   "mision": 83,
+   "anija": 6,
+   "nisja": 0.0,
+   "mberritja": 196.98,
+   "rruga": [
+    96,
+    18,
+    17,
+    39,
+    14,
+    15
+   ],
+   "kosto": 1709.05
+  },
+  {
+   "mision": 84,
+   "anija": 18,
+   "nisja": 0.0,
+   "mberritja": 219.9,
+   "rruga": [
+    63,
+    69,
+    34,
+    30,
+    14,
+    15
+   ],
+   "kosto": 1899.07
+  },
+  {
+   "mision": 85,
+   "anija": 3,
+   "nisja": 0.0,
+   "mberritja": 194.33,
+   "rruga": [
+    84,
+    88,
+    48,
+    47,
+    49,
+    29,
+    28,
+    27
+   ],
+   "kosto": 1057.56
+  },
+  {
+   "mision": 87,
+   "anija": 2,
+   "nisja": 0.0,
+   "mberritja": 47.6,
+   "rruga": [
+    91,
+    70,
+    71
+   ],
+   "kosto": 297.99
+  },
+  {
+   "mision": 88,
+   "anija": 5,
+   "nisja": 0.0,
+   "mberritja": 300.1,
+   "rruga": [
+    56,
+    10,
+    11,
+    12,
+    66,
+    65,
+    60
+   ],
+   "kosto": 3532.96
+  },
+  {
+   "mision": 101,
+   "anija": 5,
+   "nisja": 300.1,
+   "mberritja": 785.97,
+   "rruga": [
+    60,
+    59,
+    25,
+    26,
+    71,
+    78,
+    28,
+    29,
+    40,
+    2
+   ],
+   "kosto": 5770.36
+  },
+  {
+   "mision": 103,
+   "anija": 8,
+   "nisja": 117.24,
+   "mberritja": 408.88,
+   "rruga": [
+    23,
+    22,
+    1,
+    0,
+    39,
+    14,
+    47,
+    46,
+    45
+   ],
+   "kosto": 2573.85
+  },
+  {
+   "mision": 106,
+   "anija": 2,
+   "nisja": 47.6,
+   "mberritja": 162.52,
+   "rruga": [
+    71,
+    78,
+    79,
+    80,
+    79,
+    78,
+    38,
+    37
+   ],
+   "kosto": 811.07
+  },
+  {
+   "mision": 107,
+   "anija": 16,
+   "nisja": 0.0,
+   "mberritja": 273.4,
+   "rruga": [
+    89,
+    88,
+    87,
+    86,
+    40,
+    2,
+    3,
+    4
+   ],
+   "kosto": 2017.99
+  },
+  {
+   "mision": 95,
+   "anija": 19,
+   "nisja": 10,
+   "mberritja": 262.78,
+   "rruga": [
+    63,
+    19,
+    10,
+    79,
+    78,
+    38,
+    25
+   ],
+   "kosto": 1479.57
+  },
+  {
+   "mision": 31,
+   "anija": 0,
+   "nisja": 10,
+   "mberritja": 413.24,
+   "rruga": [
+    32,
+    33,
+    46,
+    36,
+    35,
+    6,
+    68,
+    69,
+    70
+   ],
+   "kosto": 4231.27
+  },
+  {
+   "mision": 33,
+   "anija": 7,
+   "nisja": 10,
+   "mberritja": 388.75,
+   "rruga": [
+    98,
+    74,
+    28,
+    27,
+    64,
+    28,
+    29,
+    40,
+    2
+   ],
+   "kosto": 5140.69
+  },
+  {
+   "mision": 119,
+   "anija": 15,
+   "nisja": 10,
+   "mberritja": 483.82,
+   "rruga": [
+    2,
+    1,
+    79,
+    78,
+    38,
+    99,
+    98,
+    74,
+    73
+   ],
+   "kosto": 7247.24
+  },
+  {
+   "mision": 110,
+   "anija": 10,
+   "nisja": 20,
+   "mberritja": 591.45,
+   "rruga": [
+    58,
+    15,
+    16,
+    73,
+    57,
+    56,
+    10,
+    9,
+    8,
+    43,
+    53,
+    47,
+    46
+   ],
+   "kosto": 8058.34
+  },
+  {
+   "mision": 121,
+   "anija": 14,
+   "nisja": 20,
+   "mberritja": 517.17,
+   "rruga": [
+    36,
+    73,
+    74,
+    75,
+    94,
+    5,
+    6,
+    82
+   ],
+   "kosto": 7531.56
+  },
+  {
+   "mision": 133,
+   "anija": 8,
+   "nisja": 408.88,
+   "mberritja": 690.42,
+   "rruga": [
+    45,
+    48,
+    47,
+    49,
+    29,
+    11,
+    10,
+    0
+   ],
+   "kosto": 2295.02
+  },
+  {
+   "mision": 135,
+   "anija": 13,
+   "nisja": 189.77,
+   "mberritja": 527.89,
+   "rruga": [
+    8,
+    60,
+    15,
+    14,
+    49,
+    50
+   ],
+   "kosto": 2856.42
+  },
+  {
+   "mision": 36,
+   "anija": 4,
+   "nisja": 132.43,
+   "mberritja": 295.96,
+   "rruga": [
+    39,
+    67,
+    27,
+    64,
+    28,
+    23
+   ],
+   "kosto": 1929.63
+  },
+  {
+   "mision": 14,
+   "anija": 12,
+   "nisja": 165.02,
+   "mberritja": 264.13,
+   "rruga": [
+    55,
+    91,
+    92,
+    93,
+    18
+   ],
+   "kosto": 1129.77
+  },
+  {
+   "mision": 41,
+   "anija": 11,
+   "nisja": 221.74,
+   "mberritja": 477.41,
+   "rruga": [
+    99,
+    61,
+    5,
+    6,
+    82,
+    83
+   ],
+   "kosto": 2635.07
+  },
+  {
+   "mision": 23,
+   "anija": 18,
+   "nisja": 219.9,
+   "mberritja": 369.99,
+   "rruga": [
+    15,
+    98,
+    74,
+    50,
+    51
+   ],
+   "kosto": 2362.44
+  },
+  {
+   "mision": 40,
+   "anija": 6,
+   "nisja": 196.98,
+   "mberritja": 344.67,
+   "rruga": [
+    15,
+    14,
+    47,
+    48,
+    1,
+    22,
+    23,
+    24
+   ],
+   "kosto": 1892.18
+  },
+  {
+   "mision": 113,
+   "anija": 1,
+   "nisja": 160.67,
+   "mberritja": 226.17,
+   "rruga": [
+    71,
+    78,
+    77,
+    16,
+    37
+   ],
+   "kosto": 1256.09
+  },
+  {
+   "mision": 114,
+   "anija": 2,
+   "nisja": 162.52,
+   "mberritja": 337.23,
+   "rruga": [
+    37,
+    57,
+    56,
+    55,
+    99,
+    61,
+    17
+   ],
+   "kosto": 2324.83
+  },
+  {
+   "mision": 115,
+   "anija": 4,
+   "nisja": 295.96,
+   "mberritja": 635.97,
+   "rruga": [
+    23,
+    15,
+    87,
+    88,
+    60,
+    61,
+    17
+   ],
+   "kosto": 4594.23
+  },
+  {
+   "mision": 116,
+   "anija": 18,
+   "nisja": 369.99,
+   "mberritja": 525.31,
+   "rruga": [
+    51,
+    30,
+    31,
+    72,
+    96
+   ],
+   "kosto": 2115.71
+  },
+  {
+   "mision": 117,
+   "anija": 3,
+   "nisja": 194.33,
+   "mberritja": 411.71,
+   "rruga": [
+    27,
+    28,
+    29,
+    25,
+    76,
+    59,
+    25,
+    58,
+    4
+   ],
+   "kosto": 2811.38
+  },
+  {
+   "mision": 118,
+   "anija": 19,
+   "nisja": 262.78,
+   "mberritja": 430.51,
+   "rruga": [
+    25,
+    46,
+    36,
+    57
+   ],
+   "kosto": 1755.57
+  },
+  {
+   "mision": 2,
+   "anija": 12,
+   "nisja": 264.13,
+   "mberritja": 417.2,
+   "rruga": [
+    18,
+    22,
+    1,
+    79,
+    78,
+    88,
+    60
+   ],
+   "kosto": 1525.57
+  },
+  {
+   "mision": 120,
+   "anija": 2,
+   "nisja": 337.23,
+   "mberritja": 449.67,
+   "rruga": [
+    17,
+    44,
+    45,
+    37,
+    36,
+    35,
+    6,
+    82
+   ],
+   "kosto": 1985.92
+  },
+  {
+   "mision": 122,
+   "anija": 0,
+   "nisja": 413.24,
+   "mberritja": 630.01,
+   "rruga": [
+    70,
+    71,
+    78,
+    77,
+    90,
+    37,
+    36,
+    35,
+    6,
+    82
+   ],
+   "kosto": 3152.17
+  },
+  {
+   "mision": 123,
+   "anija": 19,
+   "nisja": 430.51,
+   "mberritja": 701.34,
+   "rruga": [
+    57,
+    56,
+    10,
+    9,
+    10,
+    79,
+    78,
+    88,
+    48,
+    1
+   ],
+   "kosto": 2576.66
+  },
+  {
+   "mision": 124,
+   "anija": 1,
+   "nisja": 226.17,
+   "mberritja": 381.26,
+   "rruga": [
+    37,
+    36,
+    32,
+    31,
+    30
+   ],
+   "kosto": 2003.22
+  },
+  {
+   "mision": 125,
+   "anija": 11,
+   "nisja": 477.41,
+   "mberritja": 753.89,
+   "rruga": [
+    83,
+    72,
+    71,
+    78,
+    79,
+    80,
+    30
+   ],
+   "kosto": 3510.09
+  },
+  {
+   "mision": 126,
+   "anija": 7,
+   "nisja": 388.75,
+   "mberritja": 918.31,
+   "rruga": [
+    2,
+    10,
+    9,
+    27,
+    26,
+    83,
+    84,
+    88,
+    87
+   ],
+   "kosto": 6884.12
+  },
+  {
+   "mision": 129,
+   "anija": 18,
+   "nisja": 525.31,
+   "mberritja": 842.07,
+   "rruga": [
+    96,
+    18,
+    93,
+    92,
+    91,
+    92,
+    93,
+    53,
+    54
+   ],
+   "kosto": 4915.33
+  },
+  {
+   "mision": 34,
+   "anija": 16,
+   "nisja": 273.4,
+   "mberritja": 562.49,
+   "rruga": [
+    4,
+    5,
+    6,
+    68,
+    10
+   ],
+   "kosto": 3759.38
+  },
+  {
+   "mision": 37,
+   "anija": 3,
+   "nisja": 411.71,
+   "mberritja": 550.8,
+   "rruga": [
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
+   "kosto": 1249.29
+  },
+  {
+   "mision": 12,
+   "anija": 6,
+   "nisja": 344.67,
+   "mberritja": 688.49,
+   "rruga": [
+    24,
+    25,
+    58,
+    4,
+    5,
+    60
+   ],
+   "kosto": 4419.36
+  },
+  {
+   "mision": 28,
+   "anija": 15,
+   "nisja": 483.82,
+   "mberritja": 873.4,
+   "rruga": [
+    73,
+    57,
+    58,
+    59,
+    60,
+    86
+   ],
+   "kosto": 5966.8
+  },
+  {
+   "mision": 4,
+   "anija": 13,
+   "nisja": 527.89,
+   "mberritja": 1092.93,
+   "rruga": [
+    50,
+    49,
+    29,
+    39,
+    42,
+    43,
+    53,
+    47,
+    80,
+    88,
+    30
+   ],
+   "kosto": 6560.76
+  },
+  {
+   "mision": 138,
+   "anija": 14,
+   "nisja": 517.17,
+   "mberritja": 944.32,
+   "rruga": [
+    82,
+    81,
+    69,
+    73,
+    74,
+    50
+   ],
+   "kosto": 4817.67
+  },
+  {
+   "mision": 81,
+   "anija": 9,
+   "nisja": 65,
+   "mberritja": 346.46,
+   "rruga": [
+    89,
+    77,
+    38,
+    39,
+    67,
+    66,
+    65
+   ],
+   "kosto": 1251.74
+  },
+  {
+   "mision": 108,
+   "anija": 9,
+   "nisja": 346.46,
+   "mberritja": 508.11,
+   "rruga": [
+    65,
+    66,
+    17,
+    20,
+    21
+   ],
+   "kosto": 1516.11
+  },
+  {
+   "mision": 111,
+   "anija": 9,
+   "nisja": 508.11,
+   "mberritja": 706.97,
+   "rruga": [
+    21,
+    73,
+    57,
+    58,
+    15,
+    14,
+    47,
+    46
+   ],
+   "kosto": 2044.81
+  },
+  {
+   "mision": 16,
+   "anija": 3,
+   "nisja": 550.8,
+   "mberritja": 603.35,
+   "rruga": [
+    0,
+    39,
+    67
+   ],
+   "kosto": 625.04
+  }
+ ],
+ "te_deshtuara": [
+  0,
+  1,
+  3,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  13,
+  15,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  24,
+  25,
+  26,
+  27,
+  29,
+  30,
+  32,
+  35,
+  38,
+  39,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79,
+  82,
+  89,
+  90,
+  91,
+  92,
+  93,
+  94,
+  96,
+  97,
+  98,
+  99,
+  100,
+  104,
+  112,
+  130,
+  131,
+  132,
+  134,
+  136,
+  137,
+  139,
+  140
+ ],
+ "infrastruktura": [
+  {
+   "id": 0,
+   "emri": "Farm",
+   "planeti": 84,
+   "kosto": 200.9
+  },
+  {
+   "id": 10,
+   "emri": "Factory",
+   "planeti": 46,
+   "kosto": 442.2
+  },
+  {
+   "id": 15,
+   "emri": "Mining Facility",
+   "planeti": 58,
+   "kosto": 284.5
+  },
+  {
+   "id": 1,
+   "emri": "Hospital",
+   "planeti": 83,
+   "kosto": 417.1
+  },
+  {
+   "id": 23,
+   "emri": "Mining Facility",
+   "planeti": 94,
+   "kosto": 259.2
+  },
+  {
+   "id": 34,
+   "emri": "Factory",
+   "planeti": 16,
+   "kosto": 457.7
+  },
+  {
+   "id": 8,
+   "emri": "Farm",
+   "planeti": 56,
+   "kosto": 227.3
+  },
+  {
+   "id": 13,
+   "emri": "Research Station",
+   "planeti": 36,
+   "kosto": 352.3
+  },
+  {
+   "id": 29,
+   "emri": "Research Station",
+   "planeti": 86,
+   "kosto": 449.6
+  },
+  {
+   "id": 20,
+   "emri": "Defense System",
+   "planeti": 1,
+   "kosto": 721.7
+  },
+  {
+   "id": 38,
+   "emri": "Spaceport",
+   "planeti": 53,
+   "kosto": 708.4
+  },
+  {
+   "id": 5,
+   "emri": "Research Station",
+   "planeti": 22,
+   "kosto": 475.6
+  }
+ ],
+ "mungesat": [
+  {
+   "dite": 32.1,
+   "planeti": 22,
+   "burimi": "water",
+   "sasia": 17749.4
+  },
+  {
+   "dite": 67.4,
+   "planeti": 21,
+   "burimi": "fuel",
+   "sasia": 58.8
+  },
+  {
+   "dite": 68.0,
+   "planeti": 65,
+   "burimi": "medicine",
+   "sasia": 2.8
+  },
+  {
+   "dite": 72.9,
+   "planeti": 15,
+   "burimi": "water",
+   "sasia": 1265.4
+  },
+  {
+   "dite": 75.5,
+   "planeti": 99,
+   "burimi": "materials",
+   "sasia": 82.3
+  },
+  {
+   "dite": 78.6,
+   "planeti": 27,
+   "burimi": "medicine",
+   "sasia": 210.6
+  },
+  {
+   "dite": 79.4,
+   "planeti": 71,
+   "burimi": "medicine",
+   "sasia": 29.2
+  },
+  {
+   "dite": 83.3,
+   "planeti": 60,
+   "burimi": "water",
+   "sasia": 12.4
+  },
+  {
+   "dite": 83.5,
+   "planeti": 25,
+   "burimi": "water",
+   "sasia": 3845.6
+  },
+  {
+   "dite": 86.8,
+   "planeti": 46,
+   "burimi": "fuel",
+   "sasia": 787.3
+  },
+  {
+   "dite": 90.1,
+   "planeti": 21,
+   "burimi": "energy",
+   "sasia": 94.1
+  },
+  {
+   "dite": 93.4,
+   "planeti": 2,
+   "burimi": "food",
+   "sasia": 3527.2
+  },
+  {
+   "dite": 94.0,
+   "planeti": 37,
+   "burimi": "fuel",
+   "sasia": 22.2
+  },
+  {
+   "dite": 94.4,
+   "planeti": 17,
+   "burimi": "materials",
+   "sasia": 650.6
+  },
+  {
+   "dite": 97.7,
+   "planeti": 55,
+   "burimi": "water",
+   "sasia": 45.5
+  },
+  {
+   "dite": 101.1,
+   "planeti": 96,
+   "burimi": "fuel",
+   "sasia": 28.1
+  },
+  {
+   "dite": 101.2,
+   "planeti": 4,
+   "burimi": "fuel",
+   "sasia": 16.5
+  },
+  {
+   "dite": 101.3,
+   "planeti": 60,
+   "burimi": "medicine",
+   "sasia": 0.4
+  },
+  {
+   "dite": 101.6,
+   "planeti": 57,
+   "burimi": "minerals",
+   "sasia": 45.6
+  },
+  {
+   "dite": 105.3,
+   "planeti": 73,
+   "burimi": "minerals",
+   "sasia": 7.2
+  },
+  {
+   "dite": 106.0,
+   "planeti": 45,
+   "burimi": "food",
+   "sasia": 650.4
+  },
+  {
+   "dite": 106.3,
+   "planeti": 82,
+   "burimi": "minerals",
+   "sasia": 155.5
+  },
+  {
+   "dite": 107.1,
+   "planeti": 1,
+   "burimi": "energy",
+   "sasia": 364.3
+  },
+  {
+   "dite": 110.3,
+   "planeti": 8,
+   "burimi": "water",
+   "sasia": 39.7
+  },
+  {
+   "dite": 110.4,
+   "planeti": 37,
+   "burimi": "water",
+   "sasia": 50.7
+  },
+  {
+   "dite": 112.2,
+   "planeti": 30,
+   "burimi": "minerals",
+   "sasia": 6.9
+  },
+  {
+   "dite": 112.9,
+   "planeti": 87,
+   "burimi": "fuel",
+   "sasia": 12.2
+  },
+  {
+   "dite": 113.6,
+   "planeti": 23,
+   "burimi": "materials",
+   "sasia": 4.3
+  },
+  {
+   "dite": 113.8,
+   "planeti": 39,
+   "burimi": "minerals",
+   "sasia": 2.4
+  },
+  {
+   "dite": 116.2,
+   "planeti": 4,
+   "burimi": "food",
+   "sasia": 7.3
+  },
+  {
+   "dite": 118.3,
+   "planeti": 54,
+   "burimi": "materials",
+   "sasia": 3.6
+  }
+ ]
+}
